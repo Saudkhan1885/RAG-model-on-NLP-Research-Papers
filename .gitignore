@@ -1,0 +1,50 @@
+## Python / venv
+.venv/
+venv/
+env/
+nlp_env/
+__pycache__/
+*.pyc
+*.pyo
+*.pyd
+
+## OS / editor
+.DS_Store
+.vscode/
+.idea/
+*.swp
+*.swo
+*~
+
+## Jupyter / experiments
+*.ipynb_checkpoints/
+.ipynb_checkpoints/
+
+## Local logs / metrics (keep structure, ignore generated files)
+*.log
+agent_logs.jsonl
+metrics_log.csv
+experiment_results.csv
+extraction_log.csv
+retrieval_tests.csv
+query_log.txt
+running.txt
+
+## Large artifacts / data (optional - uncomment if you don't want to commit)
+# chunks/
+# embeddings/
+# clean_texts/
+# NLP-Papers/
+
+## Secrets
+.env
+.env.*
+*.key
+*.pem
+
+## Build / distribution
+dist/
+build/
+*.egg-info/
+
+

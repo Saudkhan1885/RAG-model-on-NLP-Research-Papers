@@ -1,0 +1,672 @@
+TeaRAG: A Token-Efficient Agentic Retrieval-Augmented Generation Framework CHAO ZHANG, University of Science and Technology of China, China and City University of Hong Kong, Hong Kong YUHAO WANG, City University of Hong Kong, Hong Kong DERONG XU, University of Science and Technology of China, China and City University of Hong Kong, Hong Kong HAOXIN ZHANG, Xiaohongshu Inc., China YUANJIE LYU, YUHAO CHEN, SHUOCHEN LIU, and TONG XU*, University of Science and Technology of China, China XIANGYU ZHAO*, City University of Hong Kong, Hong Kong YAN GAO and YAO HU, Xiaohongshu Inc., China ENHONG CHEN, University of Science and Technology of China, China Retrieval-Augmented Generation (RAG) utilizes external knowledge to augment Large Language Models’ (LLMs) reliability.
+For flexibility, agentic RAG employs autonomous, multi-round retrieval and reasoning to resolve queries.
+Although recent agentic RAG has improved via reinforcement learning, they often incur sub- stantial token overhead from search and reasoning.
+To address this issue, this work proposes TeaRAG, a Token-efficient agentic RAG framework capable of compressing both retrieval content and reasoning steps.
+1) First, the retrieved content is compressed by augmenting chunk-based semantic retrieval with a graph retrieval using concise triplets.
+A knowledge association graph is then built from semantic similarity and co-occurrence.
+Finally, Personalized PageRank is leveraged to highlight key knowledge within this graph, reducing the number of tokens per retrieval.
+2) Besides, to reduce reasoning steps, Iterative Process-aware Direct Preference Optimization (IP-DPO) is proposed.
+Specifically, our reward function evaluates the knowledge sufficiency by a knowledge matching mechanism, while penalizing excessive reasoning steps.
+This design can produce high-quality preference-pair datasets, supporting iterative DPO to improve reasoning conciseness.
+Across six datasets, TeaRAG improves the average Exact Match by 4% and 2% while reducing output tokens by 61% and 59% on Llama3-8B-Instruct and Qwen2.5-14B-Instruct, respectively.
+Authors’ Contact Information: Chao Zhang, zclfe00@mail.ustc.edu.cn, University of Science and Technology of China, China and City University of Hong Kong, Hong Kong; Yuhao Wang, City University of Hong Kong, Hong Kong, yhwang25- c@my.cityu.edu.hk; Derong Xu, derongxu@mail.ustc.edu.cn, University of Science and Technology of China, China and City University of Hong Kong, Hong Kong; Haoxin Zhang, Xiaohongshu Inc., China, zhanghaoxin1994@gmail.com; Yuanjie Lyu, s1583050085@gmail.com; Yuhao Chen, isyuhaochen@mail.ustc.edu.cn; Shuochen Liu, shuochenliu@mail.ustc.edu.cn; Tong Xu, tongxu@ustc.edu.cn, University of Science and Technology of China, China; Xiangyu Zhao, xianzhao@cityu.edu.hk, City University of Hong Kong, Hong Kong; Yan Gao, yadun@xiaohongshu.com; Yao Hu, yaoohu@gmail.com, Xiaohongshu Inc., China; Enhong Chen, cheneh@ustc.edu.cn, University of Science and Technology of China, China.
+Permission to make digital or hard copies of all or part of this work for personal or classroom use is granted without fee provided that copies are not made or distributed for profit or commercial advantage and that copies bear this notice and the full citation on the first page.
+To copy otherwise, or republish, to post on servers or to redistribute to lists, requires prior specific permission and/or a fee.
+Conference acronym ’XX, Woodstock, NY © 2018 Copyright held by the owner/author(s).
+Publication date: November 2018. arXiv:2511.05385v1 [cs.IR] 7 Nov 2025 Zhang et al.
+ACM Reference Format: Chao Zhang, Yuhao Wang, Derong Xu, Haoxin Zhang, Yuanjie Lyu, Yuhao Chen, Shuochen Liu, Tong Xu, Xiangyu Zhao, Yan Gao, Yao Hu, and Enhong Chen.
+In Proceedings of Make sure to enter the correct conference title from your rights confirmation email (Conference acronym ’XX).
+https: //doi.org/XXXXXXX.XXXXXXX Introduction Large Language Models (LLMs) have made substantial progress through learning from massive pre-training corpora.
+Nevertheless, statistical inaccuracies in linguistic distribution modeling during pre-training can lead to hallucination generation [29].
+Retrieval-Augmented Generation (RAG) is an effective technique that mitigates hallucinations in LLMs by incorporating external retrieval information [2, 12].
+To improve the accuracy of RAG, conventional RAG systems typically adopt a predefined multi-step workflow consisting of planning [61], query rewriting [42], retrieval [40], reranking [65], refinement [23], and generation.
+However, the fixed workflows constrain their capacity to address tasks that demand multi-step reasoning, adaptive decision-making, and dynamic integration of retrieved information [36, 40].
+To further enhance the flexibility and adaptiveness of the RAG framework, agentic RAG has been proposed.
+Agentic RAG adopts agentic workflows that allow LLMs to autonomously control the workflow process to solve complex problems [40, 54].
+By leveraging the capabilities of LLMs in task decomposition and dynamic planning, agentic RAG can break down problems into a sequence of tractable steps.
+At each step, the framework proactively invokes retrieval modules to obtain relevant contextual information, thereby establishing an integration between reasoning and retrieval [27, 59].
+Recently, the performance of agentic RAG has been significantly enhanced through reinforcement learning (RL) optimization of agentic workflows for LLMs [53, 54, 56].
+For example, Search-R1 [27] employs PPO [51] and GRPO [52] to optimize agentic RAG based on an output-based reward.
+This is because current systems predominantly prioritize maximizing the accuracy of the final outputs, while overlooking the substantial token overhead during the reasoning and retrieval processes [27, 53].
+This optimization bias often leads models to overthink [7, 8] and perform redundant retrieval [66], resulting in wasted computational resources and reduced system efficiency.
+Second, current agentic RAG systems largely rely on chunk-based semantic retrieval, which yields low information density and tends to introduce irrelevant noise [40, 79].
+While recent studies [39, 77] have investigated the use of higher-density knowledge graphs for retrieval, it remains unvalidated on large-scale graphs and fails to leverage co-occurrence relationships among chunks and knowledge triplets.
+This prevents the system from leveraging both retrieval methods’ strengths [16] and hinders retrieval systems in preserving critical information and removing irrelevant noise.
+Finally, most agentic RAG systems train LLMs with outcome-based rewards via RL [27, 54].
+This reward design is typically sparse and noisy, which can hinder stable and efficient training [66].
+Besides, agentic RAG methods [53, 66] are usually trained using RL algorithms such as PPO [51] and GRPO [52].
+These approaches require multi-machine coordination and continuous external retrieval access during training [56], which makes the training process prohibitively slow.
+To address this limitation, recent approaches employ GPT-4o for process-based reward annotation [83], and then optimize using DPO [49].
+However, the reward annotation process is costly and depends on proprietary models.
+To gain deeper insights into the token usage of existing agentic RAG systems, we analyze two representative methods: Search-R1 [27] and R1-Searcher [54].
+1 (a), the output of an agentic RAG system primarily consists of two types of tokens generated through multiple iterations.
+The first is the LLM’s thinking process, where these tokens are used for planning, problem , Vol.
+… T" R" O (a) Search-R1 (b) TeaRAG Outcome Reward Query Semantic Retrieval Search Search Chunks Chunks Token Intensive Large 𝒏 Instruction T!
+… T# R# O Overall Reward Query Hybrid Retrieval Search Search Content Content Token Efficient Small 𝒎 T!
+… T" R" O Knowledge Association Graph query chunk triplet entity High Density Content Input Output Input Output Output Reward Format Reward Process Reward Fig.
+𝑇𝑖denotes the thinking tokens at the i-th step, 𝑅𝑖denotes the retrieved context at the i-th step, and 𝑂represents the final output.
+(a) illustrates Search-R1, a representative agentic RAG method optimized based on the final outcome.
+(b) shows our proposed method TeaRAG, which achieves a token-efficient agentic RAG by optimizing the retrieved content length with high-density triplets and controlling the number of LLM reasoning steps via a process-aware reward.
+Content per Retrieval Thinking Retrieved Content Total 500 1500 2500 Average Token Count (a) Token Usage 2 4 Reasoning Steps 10 30 50 70 Proportion (%) (b) Reasoning Steps Distribution Single-hop Multi-hop Overall 40.0 42.5 45.0 47.5 50.0 52.5 55.0 57.5 60.0 F1 Score (c) Performance R1-Searcher-Qwen-7B+R Search-R1-base-7B+R TeaRAG-8B Fig.
+(c) shows the F1 performance on single-hop, multi-hop, and overall QA benchmarks.
+The second is the retrieved content that the LLM obtains by invoking a retriever to access external sources.
+Through statistical analysis of different token types and iteration rounds, as observed in Fig.
+2 (b), we identify two critical inefficiencies that impact token utilization.
+First, the retrieved content constitutes the majority of the overall output.
+This is because chunk-based retrieval methods typically return entire document segments as input to LLMs.
+However, a substantial portion of these contents may consist of irrelevant or redundant background information that does not enhance the quality of the final answer [40].
+Therefore, increasing the information density of the retrieved content is essential for improving the token efficiency in agentic RAG.
+Second, agentic RAG methods generally adopt multi-step reasoning, even when addressing single-hop questions.
+2 (b), single-hop questions account for 44% of the test set, yet in most cases the number of reasoning steps exceeds one.
+This is due to the lack of process supervision in outcome-based rewards, which leads to overthinking [7] and redundant retrieval [62].
+Therefore, reducing unnecessary and repetitive steps in intermediate processes is key to improving the efficiency of token utilization.
+To address the above challenges, we introduce TeaRAG, a token-efficient agentic RAG framework that enhances token efficiency by simultaneously optimizing the conciseness of reasoning steps and the density of retrieved content, as shown in Fig.
+Specifically, the overall workflow of this agentic RAG system is autonomously controlled by an LLM.
+First, the LLM identifies key entities in the question and breaks it down into sub-questions around these key entities.
+Subsequently, based on the sub-questions, the LLM calls a retriever to perform semantic retrieval at the chunk level.
+To improve the density of the retrieved content, the LLM also uses graph retrieval to retrieve relevant and concise knowledge triplets.
+Afterwards, based on the recalled chunks and triplet information, we construct a Knowledge Association Graph (KAG) using semantic similarity and co-occurrence.
+Using Personalized PageRank (PPR) on this graph, we filter out redundant and irrelevant chunk information while supplementing it with the higher-density triplet information.
+The LLM repeats this process cyclically until the final answer is obtained.
+To effectively implement this pipeline and improve the conciseness of LLM reasoning, we propose a two-stage training paradigm.
+In the first stage, we construct supervised fine-tuning (SFT) data to train models to master the reasoning format and thinking process.
+Specifically, we leverage the query decomposition processes from the MuSiQue [58] dataset and employ Qwen2.5-72B-Instruct [74] to transform structured question-answer pairs into natural language equivalents.
+We then assemble these into complete reasoning processes following chain combinations.
+In the second stage, we propose Iterative Process-aware Direct Preference Optimization (IP-DPO), which incorporates a novel process reward and iteratively optimizes LLMs.
+Specifically, we sample multiple reasoning paths for each query, assign rewards to them, and construct preference-pair datasets based on these rewards.
+For a given sampled reasoning path, the reward system integrates conventional output-based and format-based rewards with the proposed process reward to produce a comprehensive evaluation score.
+The process reward employs a knowledge matching mechanism to assess evidence acquisition across three dimensions: subquery generation, context retrieval, and summarization.
+This mechanism measures the alignment of intermediate reasoning outputs in each dimension with ground truth knowledge.
+Then, the process reward is computed by aggregating evidence acquisition scores from each dimension and normalizing by the total reasoning steps, resulting in the information gain per step.
+Besides, the process reward also ensures consistency between extracted entities and subqueries to facilitate the PPR filtering.
+Based on this reward framework, we can create high-quality preference-pair datasets, enabling iterative DPO to improve model generalization and yield more compact reasoning paths.
+Comprehensive evaluations on six benchmark datasets demonstrate that TeaRAG attains superior accuracy while reducing both reasoning steps and output length as shown in Fig.
+On Llama3-8B-Instruct, it improves the average Exact Match (EM) score by 4% alongside a 61% reduction in output tokens, whereas on Qwen2.5-14B-Instruct it yields a 2% EM increase with a 59% token reduction.
+Our contributions can be summarized as follows: • We conduct an in-depth analysis of token inefficiencies in agentic RAG and propose a token- efficient pipeline, TeaRAG, that simultaneously improves the information density of retrieved contents and reduces reasoning steps.
+• We propose a retrieval method that constructs KAGs based on semantic similarity and co- occurrence, combining the strengths of semantic and graph retrieval.
+By employing PPR filtering to remove irrelevant contents, our approach retrieves more concise contents without sacrificing performance.
+• We propose a two-stage training paradigm that effectively activates agentic RAG reasoning capabilities while maintaining the conciseness of the reasoning process through process-aware training.
+TeaRAG : A Token-Efficient Agentic Retrieval-Augmented Generation Framework • We conduct comprehensive experiments and detailed analyses across six benchmark datasets, validating the effectiveness and token efficiency of our pipeline and training methods.
+Related Work 2.1 Retrieval-Augmented Generation LLMs are trained on massive datasets, possessing powerful capabilities in understanding [12], generation [74], and reasoning [36, 52].
+However, when faced with knowledge-intensive tasks [35], LLMs that rely solely on their parametric memory are prone to hallucination [12, 27, 34].
+RAG addresses this by using a retriever to search a corpus for information snippets relevant to a query.
+These information are then provided to the LLM as evidence to generate more reliable answers.
+The field of RAG has attracted significant attention in recent years, spurring substantial research.
+We will focus on introducing agentic RAG and graph-enhanced RAG, which are most relevant to our work.
+A comprehensive RAG system typically involves multiple sub-steps, includ- ing query planning [61], query rewriting [37, 42], retrieval [40], reranking [65], refinement [23], and generation.
+However, this approach fails to dynamically adapt to task requirements and performs poorly when facing complex multi-hop tasks [15].
+To autonomously control the RAG process, agentic RAG applies the agent approach [63, 76].
+Through the planning and comprehension capabilities of LLMs, it iteratively breaks down complex problems into executable operations and queries until an answer is found.
+Initial works use prompt-based approaches for preset process control [36, 59, 81], determining whether RAG should continue querying or provide an answer to the question.
+However, due to the lack of training specifically for RAG scenarios, these methods rely on LLMs’ instruction- following and reasoning capabilities.
+To enhance the adaptability of LLMs to RAG tasks, some studies [2, 40] employ SFT to train agentic RAG systems.
+However, such approaches often fall short in further stimulating the generalization capability of the models.
+Recently, as RL methods have greatly enhanced the reasoning and generalization capabilities of LLMs [52], numerous studies have employed outcome-based RL to stimulate LLMs’ thinking and tool-use abilities [27, 54].
+These works typically use string matching methods to simply determine whether the LLM’s output is consistent with the ground truth [25, 27, 54] or whether the LLM’s reasoning process contains the ground truth [53].
+Nevertheless, such approaches often suffer from suboptimal reasoning processes due to the lack of supervision over intermediate steps [66].
+Some recent work has explored process- reward methods to more precisely optimize agentic RAG systems [66, 83].
+These approaches include employing predefined reasoning format rewards to supervise the model in learning correct reasoning formats [26, 55] and designing reward mechanisms based on the number of retrieval calls [55, 77].
+Further improvements involve leveraging more comprehensive evidence paragraphs to supervise the reasoning process [66], or utilizing GPT-4o to annotate intermediate reasoning steps [83].
+Although current agentic RAG has made significant progress, existing methods focus on training LLMs on how to invoke retrievers for better performance, often neglecting token efficiency.
+Besides, these approaches either rely on high-resource RL methods such as PPO [51] and GRPO [52], which require multi-machine collaboration and continuous retrieval resource requests during training [66], or utilize GPT-4o for process scoring [83].
+Both approaches make it difficult to achieve efficient, low- resource implementation of agentic RAG.
+Therefore, our work aims to improve the token efficiency of agentic RAG by reducing token usage while maintaining performance.
+Additionally, we propose an iterative process-aware DPO to implement agentic RAG.
+Most traditional RAG relies on chunk-based retrieval approaches [9], which split complete document information into multiple chunks and use these chunks as the units for retrieval and input to LLMs.
+However, since question-related clues are embedded in complex chunk contexts, existing chunk-based approaches struggle to accurately capture subtle clues [14, 40] and multi-hop knowledge associations [15, 16].
+Previous work organizes corpus knowledge into knowledge graph structures to capture fine-grained clues and knowledge associations more systematically [9, 14, 71, 72].
+Leveraging the topological structure of knowledge graphs, many works replace chunk-based retrieval methods with graph algorithms to achieve more accurate results [6, 10, 15, 16, 70].
+First, some methods employ classical graph algorithms such as Prize-Collecting Steiner Tree [17] and PPR [1, 15, 16] to retrieve all query-related information in one step, then feed the entire retrieved context to the LLM for direct answer generation [70, 84].
+Second, some approaches employ LLM prompts to select the optimal triplet path from all candidate reasoning paths based on topological relationships in the graph structure [6, 10, 57].
+Last, recent concurrent work has explored extending RL-based training approaches from agentic RAG to graph-enhanced RAG, aiming to fully leverage the reasoning capabilities of LLMs [39, 77].
+Nevertheless, a key challenge in knowledge graph construction is the potential for information loss [69], as the process simplifies complete text into structured triplets.
+To address this issue, some works dynamically construct knowledge graphs after receiving specific queries [24, 73], which enables the targeted capture of core information rele- vant to the query from the text.
+Nevertheless, these approaches incur additional online inference time and high computational costs.
+Alternatively, some methods adopt a hybrid approach that combines chunk-based semantic retrieval with graph-based retrieval mechanisms to leverage the advantages of both strategies [16, 38, 41, 50, 77].
+First, these methods typically utilize existing small-scale knowledge graphs [17, 70] or construct them from relatively small (sub-million scale) corpora [15, 16, 39], lacking validation on sufficiently large-scale graph data.
+Furthermore, graph- enhanced RAG systems typically select a fixed number of top-ranked triplets [6, 10, 70] or their associated text chunks [15, 16], or directly concatenate the retrieved triplets and chunks as input [50, 77].
+However, these approaches fail to fully exploit the co-occurrence of different representations of the same knowledge element.
+In our work, we conduct experimental validation by constructing a large-scale knowledge graph based on a common wiki corpus [30].
+We use PPR on a KAG of retrieved chunks and knowledge triplets to select the most relevant information.
+This process boosts information density while preserving key context, achieving a token-efficient agentic RAG.
+2.2 Reinforcement Learning for LLMs LLMs gain knowledge through pre-training on vast data [3, 74] and are then instruction-tuned via SFT to follow instructions [13, 45].
+To address these limitations, Reinforcement Learning from Human Feedback [45] (RLHF) first trains a reward model to capture human preferences over model outputs.
+This reward model then guides the LLM optimization using PPO [51], enabling the generation of higher-quality, more aligned responses.
+Beyond alignment with human values, RL techniques have proven effective in enhancing LLM reasoning capabilities [22, 52].
+For example, methods like GRPO [52] improve performance on mathematical reasoning tasks by optimizing the model’s generation process using either outcome-based rewards [52, 78] or fine-grained process reward models that provide step-by- step supervision [82].
+However, the above methods are typically online RL approaches, requiring LLMs to perform sampling simultaneously during training [27, 52], which often leads to low training efficiency when LLM inference is lengthy or requires calling complex tools [11, 49].
+By separating the sampling and training phases, easier and more efficient RL methods achieve higher training efficiency, , Vol.
+TeaRAG : A Token-Efficient Agentic Retrieval-Augmented Generation Framework sometimes at the expense of performance [21].
+These include rejection sampling [31, 68, 80], which enhance model performance by filtering high-quality samples from generated data for subsequent SFT.
+DPO [31, 49] circumvents explicit reward model training by treating the LLM itself as an implicit reward model, enabling RL through preference pair construction.
+This approach has been successfully applied to reasoning tasks through iterative sampling and training cycles [47, 60].
+Building on this, our work utilizes RL algorithms to optimize the multi-turn retrieval and reasoning capabilities of agentic RAG systems.
+We design novel process-based rewards that employ knowledge matching to evaluate key components throughout the LLM’s reasoning paths.
+These rewards effectively distinguish between positive and negative samples, and we employ multi-round iterative DPO to train LLMs for adaptation to agentic RAG tasks efficiently.
+Preliminaries Given a task instruction 𝐼, a question 𝑞, a retriever R, a collection of document chunks D = {𝑑1, .
+,𝑑𝑛}, and a knowledge graph G = ⟨V, E⟩where V = {𝑣1, .
+, 𝑣𝑚} is the entity set and E =  𝑒𝑖| 𝑒𝑖= (𝑣ℎ 𝑖,𝑟𝑒𝑙, 𝑣𝑡 𝑖), 𝑣ℎ 𝑖, 𝑣𝑡 𝑖∈V is the triplet set, RAG utilizes the retriever R to retrieve relevant information based on question 𝑞and inputs it into an LLM for reasoning and answering.
+This paradigm involves a single retrieval step for a given query 𝑞.
+A retrieval algorithm AR, using a retriever R, gathers information from a document corpus D and a knowledge graph G. The resulting context, C𝑞= AR(𝑞, D, G), is the union of retrieved document chunks (D𝑞⊆D) and knowledge graph triplets (E𝑞⊆G).
+This aggregated context is then combined with the instruction 𝐼and query 𝑞to form the final prompt for the LLM, which generates the answer 𝑎: 𝑎= LLM(𝐼,𝑞, C𝑞).
+This paradigm empowers the LLM to act as an autonomous agent that constructs a dynamic workflow to answer complex questions.
+The agent iteratively builds a reasoning path, P𝑘, by interleaving thought and retrieved context.
+First, in the thinking phase, the LLM generates an internal reasoning step 𝑇𝑖= LLM(𝐼,𝑞, P𝑖−1) based on the instruction 𝐼, question 𝑞, and its previous steps.
+Second, in the retrieval phase, a subquery 𝑞𝑖is extracted from the thought 𝑇𝑖and used to retrieve relevant context C𝑞𝑖= AR(𝑞𝑖, D, G).
+This cycle continues until a complete reasoning path, P𝑘= [𝑇1, C𝑞1, .
+Finally, the LLM generates the final answer based on this complete path: 𝑎= LLM(𝐼,𝑞, P𝑘).
+This work aims to develop a token-efficient agentic RAG system that preserves correctness while compressing P𝑘, thereby enhancing token efficiency.
+As analyzed in Section 1, TeaRAG achieves this goal via two key perspectives.
+(1) constructing higher-density contexts C𝑞𝑖by shortening the context per retrieval while retaining essential content.
+(2) reducing the number of reasoning steps 𝑘 thereby enhances the efficiency of reasoning.
+Methodology In this section, we present the overall implementation of TeaRAG.
+Second, based on the existing corpus, we outline the TeaRAG pipeline in Section 4.2.
+Finally, we introduce the training strategies employed to realize this pipeline in Section 4.3, including SFT and IP-DPO.
+4.1 Knowledge Graph Construction Most graph-enhanced RAG [39, 77] methods construct knowledge graphs from relatively small corpora (sub-million scale).
+Such settings cannot reliably evaluate model performance on large-scale , Vol.
+User Query Who is the mother of the director of film Polish- Russian War?
+Offline Index Construction Corpus Chunking Key Entity Recognition Subquery Generation Triplet Chunk Extracting Knowledge Graph Chunk Corpus Hybrid Retrieval Reasoning Path Construction Merge Merge Knowledge Association Graph Construction Personalized PageRank Summary Generation Final Answer Autonomous Agentic Pipeline Continue Query Polish-Russian War Who is the director of the film Polish-Russian War?
+The fact Polish-Russian War (film) directed by Xawery Żuławski … Judge ？ Fig.
+Based on an offline-built knowledge graph and chunk corpus index, TeaRAG progressively constructs a reasoning path until the final answer is determined.
+To investigate the performance of TeaRAG under a large-scale knowledge graph, we construct a knowledge graph based on the widely used Wikipedia corpus [30].
+Following [84], we employ the Qwen2.5-14B-Instruct model [74] to extract knowledge triplets from each document chunk.
+This ensures that the content of the graph is consistent with the underlying corpus.
+The extracted entities are added to the entity set V, and the extracted triplets are incorporated into the edge set E. All entities and triplets obtained from the corpus together constitute the knowledge graph G. Statistics for this constructed graph are provided in Table 5.
+4.2 Pipeline of TeaRAG Leveraging the Wikipedia corpus and its knowledge graph, the system can perform hybrid retrieval to autonomously address problems.
+In agentic RAG, conventional retrieval methods are confined to semantic retrieval [27, 54], graph retrieval [39, 77], or their naive concatenation [50, 67, 77], overlooking both their complementary strengths and the strong relevance signal from their co- occurrence.
+Semantic retrieval offers rich background and conceptual context but suffers from low information density, noise [2, 40, 73], and inefficient token use.
+Conversely, graph retrieval yields high-density triplets containing precise facts but lacking contextual grounding.
+Besides, when a chunk from semantic retrieval and a triplet from graph retrieval correspond to the same source data, their co-occurrence constitutes a robust relevance signal, functioning as a high-confidence filter.
+Therefore, TeaRAG exploits this intrinsic relationship between chunks and triplets to reconcile the accuracy–efficiency trade-off.
+By prioritizing co-occurring chunk–triplet pairs over less certain chunks, TeaRAG can enhance contextual accuracy while improving token efficiency for the LLM.
+TeaRAG : A Token-Efficient Agentic Retrieval-Augmented Generation Framework Subquery Node Chunk Node Triplet Node Entity Node Citibank Citigroup 2 … Citibank was founded in 1812 as the "City Bank of New York"… 5 …The City Bank of New York was founded on June 16, 1812… …Citigroup, the parent of Citibank, acquired Golden State Bancorp… Citibank founded in 1812 Citibank began operations in Citibank (China) was founded on 1 April 2007… Citibank (China) 1 April 2007 Citibank (China) founded on 1 April 2007 Citigroup was formed on October 8, 1998… Co-occurrence Edge Relevance Edge In what year was Citibank founded?
+(a) Structure of a reasoning step (b) Symbol meaning (c) An example showing partial KAG Fig.
+The red number on nodes is the ranking of the content selected in PPR.
+Consequently, we implement the pipeline of TeaRAG as shown in Fig.
+We redesign the structure of the agent’s reasoning path as P𝑘= [𝑆1, .
+Specifically, TeaRAG first identifies the key entities central to the current reasoning step.
+Based on these entities, it formulates the subquery required for the step.
+Subsequently, TeaRAG performs context retrieval using a hybrid approach, extracting relevant information from both the chunk corpus and the knowledge graph, and constructs a KAG to enable PPR filtering for precise and concise context.
+TeaRAG then summarizes the core content from this context with respect to the subquery.
+Finally, leveraging the previous reasoning steps, TeaRAG decides whether to proceed with further reasoning or directly generate the final answer.
+Before LLMs perform question decomposition and gen- eration, they need to first identify what the current important anchor entity is.
+By focusing on the key entities in the question, they can generate more targeted questions [43] and facilitate subsequent PPR filtering of irrelevant information.
+The key entities recognized by LLMs at step 𝑖are denoted as 𝑣𝑖 1, .
+Based on current key entities and previous reasoning information, the LLM decomposes the original question, generating the current subquery 𝑞𝑖to be solved.
+The retrieval algorithms AR then acquire relevant context centered around this subquery 𝑞𝑖.
+The context retrieval process of TeaRAG consists of semantic retrieval and graph retrieval.
+The retriever, R, retrieves relevant chunks D𝑞𝑖from the document corpus D based on their similarity to the subquery 𝑞𝑖.
+The second component is graph retrieval, which retrieves a set of knowledge triplets E𝑞𝑖from the knowledge graph G. However, retrieving triplets based solely on identified key entities without considering detailed relationships risks collecting irrelevant triplets, whereas directly searching for relevant triplets from the entire set can be hampered by excessive noise from similar entries.
+To address these issues, we propose a two-stage graph retrieval method to perform graph retrieval in a more fine-grained manner.
+The first stage retrieves relevant entities from the entity set V using the retriever R. For the set of key entities {𝑣𝑖 1, .
+, 𝑣𝑖 𝑗} from the current reasoning step 𝑖, we generate entity queries by pairing each entity 𝑣𝑖 𝑡with the subquery 𝑞𝑖in the format: “Key entity: 𝑣𝑖 𝑡. Query: 𝑞𝑖.” The union of all entities returned by the retriever for these entity queries forms the set V𝑞𝑖.
+We then collect all one-hop triplets connected to the entities in V𝑞𝑖from the knowledge graph, forming the set E𝑒𝑛𝑡𝑖𝑡𝑦.
+In the second stage, we retrieve the set of triplets most relevant to 𝑞𝑖from this constrained triplet set, defined as E𝑞𝑖= R(𝑞𝑖, E𝑒𝑛𝑡𝑖𝑡𝑦).
+In the above two components, we employ a top-K strategy to directly select the top-K contexts with the highest retrieval scores.
+We denote the size of these sets as |D𝑞𝑖| = 𝑘𝑑and |E𝑞𝑖| = 𝑘𝑡.
+Next, our aim is to select the final 𝑘𝑓contexts for the LLM from the set D𝑞𝑖∪E𝑞𝑖by constructing a KAG based on the co-occurrence mechanism.
+Based on the retrieved content, we construct a KAG, a heterogeneous graph designed to capture the co-occurrence relationships between different knowledge elements.
+This graph comprises four distinct node types and two types of association edges that connect them, as shown in Fig.
+The node types are defined as follows: • Subquery node 𝑛𝑞𝑖: A single node representing the current subquery 𝑞𝑖.
+This node serves as the central anchor of the graph, and all other information is retrieved based on this.
+• Chunk node 𝑛𝑑: Each node of this type represents a textual chunk 𝑑from the retrieved document set D𝑞𝑖.
+• Triplet node 𝑛𝑒: Each node of this type represents a knowledge triplet 𝑒from the triplet set E𝑞𝑖.
+• Entity node 𝑛𝑣: Each node of this type represents an entity 𝑣, which can be one of the entities 𝑣𝑖 1, .
+, 𝑣𝑖 𝑗identified at reasoning step 𝑖, a source document title for a chunk, or a head or tail entity from a knowledge triplet.
+The edges of the KAG capture either structural co-occurrence or semantic similarity, and are categorized as co-occurrence edges and relevance edges, respectively.
+They are assigned a weight of 1 and are defined by the following rules: • Entity-Entity edge: An edge (𝑛𝑣ℎ,𝑛𝑣𝑡) connects the head and tail entities of a triplet 𝑒= (𝑣ℎ,𝑟𝑒𝑙, 𝑣𝑡).
+• Triplet-Entity edge: Edges (𝑛𝑒,𝑛𝑣ℎ) and (𝑛𝑒,𝑛𝑣𝑡) connect a triplet node to its constituent entities.
+• Chunk-Triplet edge: If a triplet 𝑒∈E𝑞𝑖and its source chunk 𝑑is also in D𝑞𝑖, an edge (𝑛𝑒,𝑛𝑑) is created, signifying a co-occurrence between the triplet and the chunk.
+• Chunk-Entity edge: When a triplet 𝑒= (𝑣ℎ,𝑟𝑒𝑙, 𝑣𝑡) co-occurs with a chunk 𝑑, edges are also added between the entity nodes of the triplet and the chunk node (𝑛𝑑,𝑛𝑣ℎ) and (𝑛𝑑,𝑛𝑣𝑡).
+Besides, an edge (𝑛𝑑,𝑛𝑡𝑖𝑡𝑙𝑒) connects a chunk node 𝑛𝑑to the entity node of its document title 𝑛𝑡𝑖𝑡𝑙𝑒.
+Relevance edges quantify the relevance of chunk and triplet nodes to the subquery node.
+TeaRAG : A Token-Efficient Agentic Retrieval-Augmented Generation Framework • Chunk-Subquery edge: The weight of the edge (𝑛𝑑,𝑛𝑞𝑖) for a chunk 𝑑∈D𝑞𝑖is based on their similarity: 𝑤(𝑛𝑑,𝑛𝑞𝑖) = sigmoid(simR(𝑑,𝑞𝑖)), (1) where simR is the relevance score computed by the retriever R, which is then normalized using the sigmoid.
+• Triplet-Subquery edge: To account for the contextual sparsity of triplets, which can lead to unreliable similarity scores, we apply a thresholding mechanism.
+The weight of the edge (𝑛𝑒,𝑛𝑞𝑖) for a triplet 𝑒∈E𝑞𝑖is: 𝑤(𝑛𝑒,𝑛𝑞𝑖) = max(sigmoid(simR(𝑒,𝑞𝑖)) −𝜏, 0), (2) where 𝜏is a threshold hyperparameter.
+After constructing the KAG, we employ PPR to identify the most important content nodes.
+This process allows us to dynamically select key information and compress tokens by replacing text chunks with high-density triplets, while ensuring relevance.
+The weighted adjacency matrix from the graph construction is normalized to produce the transition matrix 𝑊.
+Besides, we denote the personalization vector as 𝑝, which acts as a bias to steer the final importance distribution.
+To ensure the relevance of the context to the subquery, the values for the subquery node 𝑛𝑞𝑖in the personalized vector 𝑝are set to 1.
+Meanwhile, the key entities identified by the LLM have their corresponding values in 𝑝set to 0.5, serving as anchors for the question.
+Subsequently, we iterate for 𝑁rounds to obtain the updated importance distribution 𝜋: 𝜋= 𝛼𝑊𝜋+ (1 −𝛼)𝑝, (3) where 𝛼is a hyperparameter that balances the importance derived from the graph structure with the bias from the personalization vector.
+Finally, based on the ranking of the scores in 𝜋, we select the 𝑘𝑓highest-scoring nodes from the chunk and triplet nodes to form the final context C𝑞𝑖.
+This context is then wrapped in <Reference> and </Reference> tags to signal to the LLM that it is an external resource.
+Core relevant knowledge can form a dense graph structure connected by co-occurrence edges.
+This indicates that using co-occurrence is usually a more precise way to filter noise and prevent the model’s inference from being distracted by similar but irrelevant content.
+The LLM summarizes the collected external context to produce a summary, 𝑠𝑖, which enables subsequent steps to easily identify the key information for this step.
+The LLM autonomously determines whether the information collected in the reasoning path is sufficient.
+If not, it continues to generate the next reasoning step 𝑆𝑖+1 = LLM(𝐼,𝑞, P𝑖).
+Conversely, when the information is sufficient, the LLM generates the final answer 𝑎= LLM(𝐼,𝑞, P𝑖).
+And the final answer 𝑎starts with the format “Final answer: ”, which facilitates the format check.
+4.3 Model Training To enable LLMs to autonomously execute the aforementioned pipeline, current advanced agentic RAG mainly adopts outcome-based RL [27, 54].
+However, these methods rely on high-resource RL methods such as PPO [51] and GRPO [52], which require continuous inference and retrieval during training, and these methods only focus on the final results, making it difficult to effectively control the reasoning steps.
+Although some methods utilize GPT-4o to annotate intermediate reasoning steps [83] , Vol.
+Step i: Entity Subquery Context Summary Step i: Entity Subquery Context Summary First Stage: SFT Second Stage: IP-DPO SFT Data Construction Based on MuSiQue Knowledge Extraction Entity Recognition Form Natural Subquery Context Simulation Summary Formulation Master the format and basic reasoning (𝐼, 𝑞) Θ!
+Next iteration Inference (𝐼, 𝑞, 𝒫$, 𝑎) Reward Design (𝐼, 𝑞, O%, O") DPO+SFT Reasoning Paths Training Pairs Sampling Data Θ& 1.
+"=Kreuzlingen Step i: Entity Subquery Context Summary Consistency Knowledge Matching Learn from SFT Align entities and subqueries Reasoning Path Process Memory Vector Fig.
+First, we conduct SFT on the preprocessed MuSiQue dataset to help the LLM learn the required format and develop basic reasoning skills.
+In the second stage, we apply IP-DPO with a process-aware reward to further improve the model while preventing overthinking.
+or consider complex rewards in the PPO framework [66], these approaches make it difficult to achieve efficient, low-resource training of agentic RAG.
+Therefore, to control the number of reasoning steps 𝑘in P𝑘and enable efficient training, we propose a two-stage training paradigm that improves the efficiency and conciseness of reasoning by introducing process-level rewards.
+In the first stage, SFT trains the model on basic reasoning patterns.
+In the second stage, IP-DPO is applied to further enhance the model’s generalization.
+To build reasoning SFT data, we use the Musique dataset [58], which provides structured query decomposition and supporting golden evidence paragraphs.
+Each reasoning step is constructed as follows: (1) Knowledge extraction: We first process the golden evidence paragraphs of the current subquery with Qwen2.5-14B-Instruct to extract a set of knowledge triples, which are aligned with our knowledge graph construction.
+From this set, Qwen2.5-72B-Instruct then identifies the supporting triplets that directly answer each intermediate subquery.
+(2) Important entity recognition: We view the entities in supporting triplets as anchor entities.
+(3) Subquery generation: We employ Qwen2.5-72B-Instruct to transform the structured intermedi- ate questions from Musique into fluent, natural language subqueries.
+(4) Context simulation: To improve the model’s ability to locate supporting facts, we synthetically construct a context for training.
+We create this context by taking the golden evidence paragraphs and randomly inserting the evidence triplets.
+This process helps the LLM learn to adapt to diverse and imperfect contexts.
+(5) Summary formulation: We use diverse templates to construct target summaries.
+It first presents the key supporting triplets and then concludes with the answer to the subquery.
+TeaRAG : A Token-Efficient Agentic Retrieval-Augmented Generation Framework After constructing each reasoning step, we concatenate them in the order specified by the Musique dataset to form a complete reasoning path.
+Alternatively, each individual reasoning step can be treated as a single-hop question.
+We denote the SFT dataset as S𝑆𝐹𝑇= {(𝐼,𝑞,𝑂)} = {(𝐼,𝑞, [P𝑘,𝑎])}, where 𝑂represents either the direct output of the LLM or context autonomously retrieved by the LLM.
+To avoid interfering with the LLM’s ability to learn reasoning patterns due to the retrieved context, following [27], we mask the context between the two special tokens <Reference> and </Reference>.
+We fine-tune the model on the SFT dataset, using the following objective function: L𝑆𝐹𝑇= −E(𝐼,𝑞,𝑂)∼S𝑆𝐹𝑇 |𝑂| ∑︁ 𝑡=1 I[𝑂𝑡not masked] log 𝑃(𝑂𝑡| 𝐼,𝑞,𝑂<𝑡; Θ), (4) where I is the indicator function, and Θ denotes the parameters of the LLM.
+Through SFT training, the model can generate outputs following the constructed reasoning path structure and acquire preliminary reasoning capabilities.
+The models trained with SFT are not optimized for real-world retrieval environments.
+Consequently, their reasoning abilities are poorly suited to realistic retrieval scenarios, and they exhibit limited generalization [32].
+To address this issue and control the number of reasoning steps 𝑘, we propose IP-DPO, which introduces a process-aware reward and uses iterative DPO [49] to optimize the LLMs for better and more concise reasoning paths.
+First, we collect a sampling dataset containing a diverse set of tasks and use the LLM to generate outputs for this dataset.
+Next, we score each sampled instance with a process-aware reward and the final outcome.
+These scored data are then used to construct data pairs, which serve as the training inputs for IP-DPO.
+After each training cycle, we resample using the updated model and repeat this process iteratively to improve performance further.
+To enhance data diversity, we collect a dataset by sampling from the training sets of NQ [33], HotpotQA [75], and Musique [58].
+From the HotpotQA dataset, we sample questions from the hard level that contain as many evidence sentences as possible, drawing 2,500 questions each from the bridge and comparison types.
+From the Musique dataset, we sample a total of 1,000 questions, distributed evenly across the 2-hop, 3-hop, and 4-hop data.
+The model then performs inference using the overall pipeline on each question in this dataset to repeatedly generate 𝑅reasoning paths.
+For each reasoning path, both the reasoning process and the final answer are recorded for subsequent evaluation.
+To better guide the LLM’s reasoning process and encourage more concise reasoning steps, we design a process-aware reward based on knowledge matching.
+This enables a more fine-grained evaluation of the quality of different generated outputs.
+Our total reward system consists of three components: the outcome reward, the format reward, and the process reward.
+The first part is the outcome reward, which is based on a comparison between the final answer generated by the LLM and the ground truth from the dataset.
+Because rewards based on an exact match are too sparse to effectively compare the accuracy of LLM-generated answers, we follow [54] and use the F1 score as the metric for the outcome reward.
+Specifically, we define the outcome reward as follows: 𝑟outcome(𝑎,𝑎𝑔𝑡) = 2 · |𝑎∩𝑎𝑔𝑡| |𝑎| + |𝑎𝑔𝑡|, (5) where 𝑎𝑔𝑡represents the ground truth, |𝑎| is the word count of the LLM-generated answer 𝑎, and |𝑎∩𝑎𝑔𝑡| is the number of overlapping words between 𝑎and 𝑎𝑔𝑡.
+The second part is the format reward, which evaluates whether the structure of the model’s reasoning path conforms to the structure constructed in Section 4.2.
+The format reward of reasoning path P𝑘and final answer 𝑎is defined as follows: 𝑟format(P𝑘,𝑎) = ( 1, if the format is followed 0, otherwise, (6) The third part is the process reward, which assesses the rationality of the LLM’s reasoning process.
+The process rewards include two components: entity-subquery consistency reward and knowledge matching rewards.
+The first component is the entity-subquery consistency reward, intended to align the entities identified by the LLM with the anchor of the subsequent subquery.
+This alignment enables more targeted question decomposition and more precise PPR filtering.
+We implement a cover exact match (CEM) mechanism that mandates complete inclusion of key entities within the subquery.
+The corresponding reward function is defined as follows: 𝑟consistency(P𝑘) = 1 𝑘 𝑘 ∑︁ 𝑖=1 𝑟𝑖 CEM([𝑣𝑖 1, .
+These rewards evaluate the correctness of the LLM’s reasoning process by assessing whether its intermediate steps successfully capture the golden evidence.
+We evaluate three types of intermediate steps: subqueries, retrieved contexts, and summaries.
+We denote the set of golden evidence for an overall question as 𝐺= [𝑔1, .
+The non-deterministic nature of the reasoning process makes it difficult to pre-assign which specific step should capture a particular piece of golden evidence.
+To address this, following [66], we create a memory vector for each type of intermediate step.
+This vector stores the maximum similarity score achieved between each piece of evidence and any step in the reasoning path P𝑘.
+This score serves as a metric to evaluate whether the model successfully integrated the required evidence.
+Specifically, we denote the subquery memory vector as M𝑞= [𝑚𝑞 1, .
+Here, 𝑚𝑞 𝑡records the maximum similarity between the golden evidence 𝑔𝑡 and any subquery 𝑞𝑖in the reasoning path (where 1 ≤𝑡≤𝑙): 𝑚𝑞 𝑡= 𝑘 max 𝑖=1 sim𝜃(𝑔𝑡,𝑞𝑖), (9) where sim𝜃() is a similarity function based on a reranker model 𝜃, which uses a sigmoid function to normalize the score to the range [0, 1].
+Similarly, we define the context memory vector M𝑐and the summary memory vector M𝑠.
+The corresponding memory elements, 𝑚𝑐 𝑡and 𝑚𝑠 𝑡, are calculated as follows: 𝑚𝑐 𝑡= 𝑘 max 𝑖=1 max 𝑐𝑜𝑛𝑡𝑒𝑥𝑡∈C𝑞𝑖 sim𝜃(𝑔𝑡,𝑐𝑜𝑛𝑡𝑒𝑥𝑡), (10) 𝑚𝑠 𝑡= 𝑘 max 𝑖=1 sim𝜃(𝑔𝑡,𝑠𝑖).
+(11) These calculations yield three memory vectors, M𝑞, M𝑐, and M𝑠, for the LLM’s reasoning process.
+For a multi-hop question with 𝑙pieces of golden evidence, an ideal path might decompose the problem into approximately 𝑙subqueries.
+For a reasoning path P𝑘with 𝑘steps, a value of 𝑘≤𝑙suggests a concise reasoning process without redundant retrievals.
+Conversely, when 𝑘> 𝑙, it may indicate inefficiencies such as overthinking or repetitive searches.
+TeaRAG : A Token-Efficient Agentic Retrieval-Augmented Generation Framework penalize inefficiency, we normalize the summed memory scores by the number of steps, 𝑘.
+The final rewards are calculated as follows: 𝑟𝑞(P𝑘) = Í M𝑞 𝑘 , 𝑟𝑐(P𝑘) = Í M𝑐 𝑘 , 𝑟𝑠(P𝑘) = Í M𝑠 𝑘 , (12) where 𝑟𝑞(P𝑘), 𝑟𝑐(P𝑘), and 𝑟𝑠(P𝑘) are the process rewards for subquery generation, the retrieved context, and the summary, respectively.
+Based on these rewards, the overall process reward is as follows: 𝑟𝑝𝑟𝑜𝑐𝑒𝑠𝑠(P𝑘) = 0.1𝑟consistency(P𝑘) + 0.3𝑟𝑞(P𝑘) + 0.3𝑟𝑐(P𝑘) + 0.3𝑟𝑠(P𝑘).
+Based on the above reward design, each reasoning path can obtain three rewards: 𝑟𝑓𝑜𝑟𝑚𝑎𝑡, 𝑟𝑜𝑢𝑡𝑐𝑜𝑚𝑒, and 𝑟𝑝𝑟𝑜𝑐𝑒𝑠𝑠.
+For the DPO algorithm [49], the key is how to construct positive-negative pairs to learn preferences.
+First, we select the chosen response set, which exhibits a more accurate reasoning process.
+For single-hop questions, which are typically simple and whose answers can be found with a single retrieval, we do not apply a process reward.
+Instead, we directly scale the outcome reward by dividing it by the length of the reasoning path 𝑘, setting 𝑟𝑜𝑢𝑡𝑐𝑜𝑚𝑒= 𝑟𝑜𝑢𝑡𝑐𝑜𝑚𝑒 𝑘 and 𝑟𝑝𝑟𝑜𝑐𝑒𝑠𝑠= 0.
+This approach incentivizes the LLM to solve single-hop questions in a single step.
+For more complex multi-hop questions, we utilize the process reward to differentiate and evaluate the quality of the reasoning steps.
+When considering format and outcome rewards, we must also ensure that the process reward is sufficiently high.
+Furthermore, many reasoning paths in multi-hop questions demonstrate relatively good reasoning processes, but due to variations in the presentation of the output, there are cases where small differences exist between the outcome and ground truth.
+Given a question 𝑞, the chosen response set W is formally defined as: W =   (𝑞, P𝑘,𝑎,𝑟𝑓𝑜𝑟𝑚𝑎𝑡,𝑟𝑜𝑢𝑡𝑐𝑜𝑚𝑒,𝑟𝑝𝑟𝑜𝑐𝑒𝑠𝑠)   𝑟𝑓𝑜𝑟𝑚𝑎𝑡= 1 ∧𝑟𝑜𝑢𝑡𝑐𝑜𝑚𝑒= 1, if 𝑞is single-hop 𝑟𝑓𝑜𝑟𝑚𝑎𝑡= 1 ∧  (𝑟𝑜𝑢𝑡𝑐𝑜𝑚𝑒= 1 ∧𝑟𝑝𝑟𝑜𝑐𝑒𝑠𝑠≥0.7)∨ (𝑟𝑜𝑢𝑡𝑐𝑜𝑚𝑒≥0.8 ∧𝑟𝑝𝑟𝑜𝑐𝑒𝑠𝑠≥0.8)  , if 𝑞is multi-hop   .
+(14) Next, for each selected response in W, we choose a corresponding rejected response.
+Given a chosen response (𝑞, P+ 𝑘,𝑎+,𝑟+ format,𝑟+ outcome,𝑟+ process), we rank sampled reasoning paths for the question 𝑞in ascending order based on the sum of the three reward scores.
+While traversing this ranked list sequentially, we define three types of rejected samples: • Format rejection: 𝑟− format = 0.
+• Easy rejection: 𝑟− format = 1 and 𝑟− outcome ≤0.3.
+The path adheres to the format but fails to reach the correct answer.
+• Hard rejection: 𝑟− format = 1, 0.3 < 𝑟− outcome ≤𝑟+ outcome −0.3, and 𝑟− process ≤𝑟+ process.
+The path largely progresses toward an answer but still contains specific errors.
+To maintain the data diversity of DPO pairs, once a rejected response is obtained for a chosen sample, the algorithm continues traversing the ranked list from the next position to find the next rejected sample for the next chosen sample of the question 𝑞.
+Additionally, for single-hop questions, due to their simplicity, rejected samples are limited to format and easy rejection.
+Given that the quality of samples generated by the preliminary SFT model remains suboptimal, the performance gains from a single round of DPO training are inherently limited.
+To address this, we adopt an iterative DPO procedure designed to enhance the model’s comprehension , Vol.
+Following [46, 47], we jointly optimize the DPO objective together with the SFT objective to mitigate distribution shift in the model’s chosen responses.
+The training losses are defined as follows: L𝑆𝐹𝑇= −E(𝐼,𝑞,𝑂+,𝑂−)∼S𝐷𝑃𝑂−𝑝 |𝑂+| ∑︁ 𝑡=1 I[𝑂+ 𝑡not masked] log 𝑃(𝑂+ 𝑡| 𝐼,𝑞,𝑂+ <𝑡; Θ𝑝), (15) L𝐷𝑃𝑂= −E(𝐼,𝑞,𝑂+,𝑂−)∼S𝐷𝑃𝑂−𝑝 " log𝜎 𝛽 |𝑂+| ∑︁ 𝑡=1 I[𝑂+ 𝑡not masked] log 𝑃(𝑂+ 𝑡| 𝐼,𝑞,𝑂+ <𝑡; Θ𝑝) 𝑃(𝑂+ 𝑡| 𝐼,𝑞,𝑂+ <𝑡; Θ𝑝−1) −𝛽 |𝑂−| ∑︁ 𝑡=1 I[𝑂− 𝑡not masked] log 𝑃(𝑂− 𝑡| 𝐼,𝑞,𝑂− <𝑡; Θ𝑝) 𝑃(𝑂− 𝑡| 𝐼,𝑞,𝑂− <𝑡; Θ𝑝−1) !# , (16) L𝐴𝐿𝐿= 𝜂L𝑆𝐹𝑇+ L𝐷𝑃𝑂, (17) where 𝛽and 𝜂are hyperparameters, and Θ𝑝denotes the model parameters in the 𝑝-th round, initialized from Θ𝑝−1.
+Once the model completes training with the aforementioned loss function, the next round of data sampling, sample reward scoring, pair construction, and training can be performed, implementing iterative DPO training to continuously optimize the model’s capabilities.
+We utilize the training dataset constructed in Sec- tion 4.3 to perform SFT and IP-DPO.
+The statistics of these datasets are shown in Table 1 and Table 2.
+Besides, we focus on question-answer (QA) datasets to test our model.
+For single-hop QA datasets, we use NQ [33] and PopQA [44].
+For multi-hop QA datasets, we use HotpotQA [75], 2WikiMultiHopQA [18], Musique [58], and Bamboogle [48].
+For datasets without a test set, we use the development set for testing.
+The statistical details of these datasets are shown in Table 3.
+Since we use some training data from NQ, HotpotQA, and Musique, the tests on NQ, HotpotQA, and Musique datasets are in-domain tests, and the tests on PopQA, 2WikiMultiHopQA, and Bamboogle are out-of-domain tests.
+For the retrieval corpus, following [28], we adopt the Wikipedia corpus dated December 20, 2018 [30], as the chunk corpus.
+The statistics of the chunk corpus are shown in Table 4.
+Based on the knowledge graph construction method described in Section 4.1, we constructed a large-scale knowledge graph, and the statistical information of this knowledge graph is shown in Table 5.
+For all datasets, we adopt EM and F1 as the evaluation metrics.
+We compare our TeaRAG with various baselines, which are divided into the following two categories: one-turn generation and iterative RAG.
+One-turn generation prepares all the required information and utilize the LLM in a single pass to generate the final answer.
+The methods in this category are as follows: • Zero-shot: This method directly uses the LLM to generate answers to questions without retrieving relevant information.
+• RAG [35]: This is the standard RAG method that uses semantic retrieval to search for relevant text chunks from the corpus, which are then input as evidence to the LLM to directly generate answers.
+• Rerank [79]: This method uses semantic retrieval to search for relevant text chunks from the corpus, then applies reranking to filter noise, before inputting them as evidence to the LLM to directly generate answers.
+Dataset 1-hop 2-hop 3-hop 4-hop Total Train 2,700 1,800 1,800 1,057 7,357 Test 200 118 Table 2.
+Source Dataset Number NQ 4,000 HotpotQA 5,000 Musique 1,000 Total 10,000 Table 3.
+Task Dataset # Dev # Test Single-hop QA NQ 8,757 3,610 PopQA – 14,267 Multi-hop QA HotpotQA 7,405 – 2WikiMultiHopQA 12,576 – Musique 2,417 – Bamboogle – Table 4.
+Metric Value Size of document set 3,232,908 Size of chunk set D 21,015,324 Average length of chunk Table 5.
+Metric Value Size of entity set V 51,063,765 Size of relation set E 130,931,564 Average out-degree per head entity 9.24 Average in-degree per tail entity 3.05 Average degree per entity 5.13 • RECOMP𝑎𝑏𝑠[73]: This method uses a compressor to extract core information related to the question from retrieved chunks before inputting them to the LLM.
+• MixPR-RAG [1]: This method constructs a semantic graph from each sentence in the chunks and uses PPR to filter out important sentences to input to the LLM.
+Iterative RAG utilizes LLMs to autonomously determine whether retrieval is needed, making multiple calls to retrieval tools and integrating multiple retrieval contexts to derive the final answer.
+The methods in this category are as follows: • IRCoT [59]: This method iteratively utilizes Chain-of-Thought (CoT) to guide retrieval and uses retrieval results to enhance CoT to derive the final answer.
+• SelfRAG [2]: This method utilizes LLMs to generate special tokens to help the model decide when to retrieve and whether to use the retrieved content.
+The first stage trains the model to learn generating retrieval queries, and the second stage uses outcome-based and format rewards to train LLMs to automatically invoke retrieval during reasoning.
+Based on Reinforce++ [20], this method is trained using data from HotpotQA and 2WikiMultiHopQA.
+We use two versions of models trained by this method: R1-Searcher-Llama-8B and R1-Searcher-Qwen-7B.
+• Search-R1 [27]: This method utilizes PPO [51] with complete NQ and HotpotQA training data to optimize LLMs based solely on outcome rewards.
+We test four versions of models trained by this method: Search-R1-instruct-7B, Search-R1-base-7B, Search-R1-instruct-14B, Search-R1-base- 14B.
+For all baselines, the retrieval systems use E5-base-V2 [64] as the retriever unless otherwise specified.
+The “+R” symbol indicates that the retrieval system incorporates both retrieval and reranking stages, with BGE-reranker-v2 [5] serving as the reranker model.
+To ensure robustness, we employ two widely used LLMs for training and inference: Llama3-8B-Instruct [13] and Qwen2.5-14B-Instruct [74].
+For the retrieval stage, following [28], we utilize E5-base-V2 [64] as the retriever and BGE-reranker-v2 [5] as the reranker, which together constitute our retrieval system R. For semantic retrieval, we retrieve the top-20 chunks, which are then reranked to a final set of 𝑘𝑑= 5 chunks.
+For graph retrieval, we initially retrieve the top-10 entities and 20 edges.
+After reranking, these are narrowed down to 5 entities and 𝑘𝑡= 10 edges.
+The final number of items composing the context is set to 𝑘𝑓= 5.
+During the PPR process, we set the hyperparameters 𝜏= 0.2 and 𝛼= 0.5.
+We configure the LLM to perform a maximum of 5 reasoning steps, i.e., 𝑘≤5.
+For training, our experiments are conducted using 8 NVIDIA A100 (80G) GPUs.
+In the SFT phase, the learning rate is set to 5 × 10−4, with an overall batch size of 128 and a per-device batch size of 16.
+We train for 1 epoch with a weight decay of 0.001.
+In the IP-DPO phase, 𝑅= 8 reasoning paths are repeatedly sampled for each question.
+And the number of epochs for the first two DPO rounds is set to 2, while the final round is trained for only 1 epoch to prevent overfitting from data repetition.
+The SFT weighting parameter 𝜂is tuned within the range [0.25, 0.5, 1] and is progressively reduced as DPO iterations increase to prevent overfitting.
+Besides, the learning rate is set to 1 × 10−4, the overall batch size is 16, the per-device batch size is 2, and the weight decay is 0.001.
+In both training stages, we adopt LoRA [19] for parameter-efficient fine-tuning.
+We set the LoRA rank to 8, 𝛼to 32, and dropout to 0.1, and apply it to the q_proj, k_proj, v_proj, and o_proj layers.
+5.2 Overall Performance The overall performance of the model is shown in Table 6.
+We have the following observations: (1) Our TeaRAG outperforms existing agentic RAG methods on most datasets and achieves the best average performance across all datasets.
+This demonstrates the effectiveness of TeaRAG, which successfully boosts the performance of LLMs on RAG tasks by constructing a KAG-based agentic workflow combined with process supervision, outperforming previous outcome-based agentic RAG approaches.
+(2) The two-stage training paradigm significantly boosts the performance of TeaRAG.
+In the first training stage, SFT yields substantial performance improvements for TeaRAG-SFT, surpassing both the prompt-based agentic RAG approach, IRCOT, and the SFT-trained agentic RAG system, SelfRAG.
+Based on TeaRAG-SFT, the second stage, IP-DPO, delivers a pronounced enhancement.
+Specifically, IP-DPO achieves a relative gain in average EM score of 38.57% on Llama3-8B-Instruct and 23.43% on Qwen2.5-14B-Instruct.
+These improvements highlight the effectiveness of IP-DPO in strengthening the model’s generalization capability.
+Across both single-hop and multi-hop out-of-domain datasets, including PopQA, 2WikiMultiHopQA, and Bamboogle, our method delivers excellent performance.
+On the 2WikiMultiHopQA dataset, using the Llama3-8B- Instruct base model, TeaRAG-8B not only surpasses Search-R1-base-7B+R in the out-of-domain test by a significant margin but also achieves results on par with those of R1-Searcher-Qwen- 7B+R in the in-domain evaluation.
+“+R” indicates that the retrieval system includes retrieval and rerank stages.
+“†” indicates the statistically significant improvements in average results (i.e., two-sided t-test with 𝑝< 0.05) over all baselines.
+EM F1 EM F1 EM F1 EM F1 EM F1 EM F1 EM F1 Llama3-8B zero-shot 22.49 31.62 22.56 26.84 19.14 26.91 17.81 26.14 4.30 10.00 12.80 18.91 16.41 23.40 RAG 36.03 47.19 37.73 46.43 25.29 35.69 8.19 20.18 4.71 10.26 8.80 17.82 20.12 29.59 Rerank 37.28 48.48 41.08 50.27 29.53 40.80 9.64 22.12 5.54 12.08 11.20 19.94 22.37 32.28 RECOMP𝑎𝑏𝑠 35.76 45.72 42.79 49.08 27.77 37.71 23.17 29.86 5.00 10.56 10.40 19.69 24.14 32.10 MixPR-RAG 26.73 38.88 35.22 44.96 23.07 34.47 7.96 21.02 3.72 10.08 8.80 18.85 17.58 28.04 IRCoT 35.31 46.57 39.72 47.42 33.50 44.67 25.81 34.58 9.43 15.87 32.80 43.21 29.42 38.72 SelfRAG* 33.90 41.86 19.21 31.27 16.12 28.36 11.72 23.24 4.38 12.49 4.00 14.47 14.88 25.28 R1-Searcher-Llama-8B* 39.92 49.89 42.01 47.31 43.46 55.12 44.92 50.12 17.54 25.46 44.00 55.57 38.64 47.25 R1-Searcher-Llama-8B*+R 39.92 50.27 44.31 49.79 45.77 57.73 46.39 51.41 18.58 26.53 40.80 54.10 39.29 48.30 R1-Searcher-Qwen-7B* 40.33 50.91 39.03 45.33 45.01 57.51 47.64 53.91 21.97 30.86 45.60 55.39 39.93 48.98 R1-Searcher-Qwen-7B*+R 42.08 52.95 41.48 47.94 47.56 60.40 49.16 55.55 22.59 31.80 40.80 55.46 40.61 50.68 Search-R1-instruct-7B* 19.81 23.77 20.84 22.87 16.02 20.36 11.22 12.94 4.92 7.04 18.40 21.73 15.20 18.12 Search-R1-base-7B* 49.11 57.86 47.14 51.23 44.89 56.81 37.02 43.03 20.60 29.28 48.80 59.73 41.26 49.66 Search-R1-base-7B*+R 50.39 59.09 49.86 54.00 47.66 60.14 39.49 45.65 21.64 30.57 51.20 64.51 43.37 52.33 TeaRAG-SFT-8B 38.56 47.46 46.56 50.67 28.86 38.23 26.39 31.99 18.99 27.57 36.00 47.96 32.56 40.65 TeaRAG-8B 50.06 59.71 51.98 56.08 46.59 59.48 47.89 54.21 26.98 37.34 47.20 59.89 45.12† 54.45† Qwen2.5-14B zero-shot 21.57 31.16 20.40 24.42 22.61 31.38 26.78 32.58 5.13 13.79 15.20 25.06 18.61 26.39 RAG 32.77 46.03 37.97 46.51 28.14 39.55 18.94 29.13 6.04 12.76 16.00 29.81 23.31 33.96 Rerank 33.29 46.71 40.87 49.75 32.47 44.80 21.66 31.88 7.86 15.77 22.40 32.03 26.42 36.82 RECOMP𝑎𝑏𝑠 34.87 45.25 43.64 49.42 27.42 38.25 23.17 30.54 5.33 11.18 14.40 23.55 24.80 33.03 MixPR-RAG 33.40 46.42 38.57 46.76 31.51 43.73 21.77 32.16 6.74 14.74 18.40 29.87 25.06 35.61 IRCoT 28.31 39.95 34.25 41.43 23.76 34.43 10.95 19.29 7.36 12.12 24.00 34.67 21.43 30.31 SelfRAG* 33.90 41.86 19.21 31.27 16.12 28.36 11.72 23.24 4.38 12.49 4.00 14.47 14.88 25.28 R1-Searcher-Llama-8B* 39.92 49.89 42.01 47.31 43.46 55.12 44.92 50.12 17.54 25.46 44.00 55.57 38.64 47.25 R1-Searcher-Llama-8B*+R 39.92 50.27 44.31 49.79 45.77 57.73 46.39 51.41 18.58 26.53 40.80 54.10 39.29 48.30 R1-Searcher-Qwen-7B* 40.33 50.91 39.03 45.33 45.01 57.51 47.64 53.91 21.97 30.86 45.60 55.39 39.93 48.98 R1-Searcher-Qwen-7B*+R 42.08 52.95 41.48 47.94 47.56 60.40 49.16 55.55 22.59 31.80 40.80 55.46 40.61 50.68 Search-R1-instruct-14B* 41.83 50.05 36.13 39.91 28.70 37.44 15.94 19.36 13.82 18.55 32.80 43.50 28.20 34.80 Search-R1-base-14B* 49.67 58.36 48.10 51.69 47.78 59.97 46.33 52.22 24.95 33.40 51.20 64.78 44.67 53.40 Search-R1-base-14B*+R 51.27 60.07 50.33 53.89 49.93 62.31 48.88 54.51 27.18 35.46 51.20 65.62 46.47 55.31 TeaRAG-SFT-14B 43.52 52.77 49.60 53.88 39.42 50.40 36.34 42.39 21.56 32.23 40.00 52.79 38.41 47.41 TeaRAG-14B 50.33 60.31 53.59 58.02 49.93 63.14 52.29 57.91 27.93 39.22 50.40 64.07 47.41† 57.11† (4) More powerful LLMs achieve superior results.
+As the LLM’s power increases, the agentic RAG’s information-gathering abilities are correspondingly enhanced.
+(5) More advanced retrieval systems are capable of yielding better results.
+For a fair comparison with TeaRAG, we enhanced the original Search-R1 and R1-Searcher with a reranking-integrated retrieval system, which led to a significant performance increase.
+The continued superiority of TeaRAG over these augmented baselines highlights the effectiveness of its context retrieval strategy.
+5.3 Analysis of Reasoning Paths 5.3.1 Distribution of the Number of Reasoning Steps.
+We present the reasoning step distribu- tion of TeaRAG and other similarly-scaled agentic RAG baselines in Fig.
+Since most methods require at least one reasoning step, we show the distribution of reasoning steps from 1 to 5.
+We obtain the following observations: (1) TeaRAG requires shorter reasoning steps compared to agentic RAG baseline methods.
+This indicates that by incorporating process supervision signals, we effectively guide the LLM’s reasoning process, reducing indirection and improving overall efficiency.
+2 4 Reasoning Steps 10 30 50 70 Proportion (%) 12.24 64.38 17.48 4.33 0.56 21.96 25.87 30.02 17.67 4.48 73.18 23.47 2.48 0.69 0.18 R1-Searcher-Qwen-7B Search-R1-base-7B TeaRAG-8B 2 4 Reasoning Steps 10 30 50 70 Proportion (%) 2.81 48.10 36.26 8.97 3.86 3.44 50.85 33.80 8.74 3.16 72.52 24.79 2.47 0.20 0.01 Search-R1-base-14B Search-R1-base-14B+R TeaRAG-14B Fig.
+Comparison of reasoning step distributions between TeaRAG and other agentic RAG baselines.
+The figure on the left depicts the comparative results for TeaRAG-8B, while the figure on the right depicts those for TeaRAG-14B.
+For in- stance, by enhancing retrieval capabilities in the reranking stage, Search-R1-base-14B+R shows an increase in the proportion of reasoning completed in one or two steps to 54.3%, up from 50.9% for Search-R1-base-14B.
+This finding indirectly validates the effectiveness of TeaRAG’s re- trieval strategy, which leverages KAG construction to improve information accuracy and prevent repetitive searches that occur when critical information is not retrieved.
+(3) The distribution of reasoning path lengths for TeaRAG is stable across different base models.
+In contrast, for the Search-R1 baseline, the proportion of one-step reasoning drops from 22.0% with Search-R1-base-7B+R to just 3.4% with Search-R1-base-14B+R.
+This suggests that the Search-R1 algorithm is highly sensitive to model scale.
+Conversely, the reasoning path lengths of TeaRAG remain remarkably stable across both 8B and 14B model scales, demonstrating our method’s robustness and generalizability.
+To analyze the token usage of the LLM’s reasoning path more clearly, we measure four key metrics.
+(1) Thinking tokens, which are used for the LLM’s thought processes like planning, problem decomposition, and summarization.
+(2) Retrieved Content tokens, which represent the token count for all externally retrieved information in the reasoning path.
+(3) Total tokens, which denote the tokens for the complete reasoning path including both Thinking tokens and Retrieved Content tokens.
+(4) Content per Retrieval, which is the average number of content tokens input to the LLM per retrieval.
+Based on these results, we can draw the following conclusions: (1) TeaRAG demonstrates superior token efficiency compared to the other baselines across all four metrics.
+This is primarily because introducing signals from process supervision enhances the LLM’s reasoning efficiency, which in turn reduces ineffective reasoning and redundant retrievals, thereby significantly improving token efficiency.
+Furthermore, our adoption of the KAG retrieval method also reduces the number of tokens required per retrieval.
+(2) TeaRAG’s retrieval method effectively reduces the number of external content tokens per retrieval.
+This is achieved by PPR to replace redundant and irrelevant chunks with high- information-density triplets.
+As a result, TeaRAG-8B reduces the average tokens per retrieval by 23.80% compared to Search-R1-base-7B+R.
+TeaRAG : A Token-Efficient Agentic Retrieval-Augmented Generation Framework Content per Retrieval Thinking Retrieved Content Total 1000 2000 3000 Average Token Count 325 1,749 2,074 189 2,091 2,281 81 884 R1-Searcher-Qwen-7B+R Search-R1-base-7B+R TeaRAG-8B Content per Retrieval Thinking Retrieved Content Total 1000 2000 3000 Average Token Count 214 2,126 2,341 212 2,083 2,295 87 938 Search-R1-base-14B Search-R1-base-14B+R TeaRAG-14B Fig.
+Comparison of output token usage between TeaRAG and other agentic RAG baselines.
+The figure on the left depicts the comparative results for TeaRAG-8B, while the figure on the right depicts those for TeaRAG-14B.
+LLM Method Retrieval Iterative CpR NQ PopQA HotpotQA 2Wiki Musique Bamboogle Avg.
+EM F1 EM F1 EM F1 EM F1 EM F1 EM F1 EM F1 Llama3-8B Single-G Graph ✘ 25.76 32.83 41.49 46.53 21.74 29.07 14.65 19.82 4.26 9.65 12.00 18.65 19.98 26.09 Single-S Semantic ✘ 37.28 48.48 41.08 50.27 29.53 40.80 9.64 22.12 5.54 12.08 11.20 19.94 22.37 32.28 Single-Con Hybrid ✘ 40.61 50.24 44.69 52.10 29.71 40.32 10.50 20.73 5.92 11.94 16.00 23.82 24.57 33.19 Single-PPR Hybrid ✘ 38.89 49.52 44.72 52.84 31.42 41.69 12.59 20.58 7.65 13.72 16.80 24.06 25.35 33.73 TeaRAG-G Graph ✔ 34.27 43.20 45.78 49.94 31.71 42.87 40.35 46.04 15.85 25.46 35.20 44.15 33.86 41.94 TeaRAG-S Semantic ✔ 50.36 59.98 51.66 55.85 46.47 59.25 46.88 53.47 26.44 36.55 47.20 59.32 44.84 54.07 TeaRAG-Con Hybrid ✔ 50.08 59.79 51.97 56.25 46.66 59.68 47.38 53.88 26.73 37.11 45.60 58.92 44.74 54.27 TeaRAG Hybrid ✔ 50.06 59.71 51.98 56.08 46.59 59.48 47.89 54.21 26.98 37.34 47.20 59.89 45.12 54.45 Qwen2.5-14B Single-G Graph ✘ 22.69 30.72 37.82 44.41 22.90 30.94 22.97 28.13 3.97 9.71 10.40 17.82 20.12 26.95 Single-S Semantic ✘ 33.29 46.71 40.87 49.75 32.47 44.80 21.66 31.88 7.86 15.77 22.40 32.03 26.42 36.82 Single-Con Hybrid ✘ 39.81 51.57 44.48 52.42 37.37 49.26 28.77 35.63 8.48 16.94 18.40 31.64 29.55 39.58 Single-PPR Hybrid ✘ 40.91 52.95 46.29 53.48 37.84 49.68 29.87 36.57 9.10 17.42 22.40 34.18 31.07 40.71 TeaRAG-G Graph ✔ 35.84 44.64 46.58 50.62 34.27 45.33 40.67 46.13 16.22 27.61 38.40 52.11 35.33 44.41 TeaRAG-S Semantic ✔ 51.30 60.98 53.66 58.09 50.43 63.41 51.77 57.64 28.22 39.37 50.40 65.30 47.63 57.47 TeaRAG-Con Hybrid ✔ 50.33 60.31 54.13 58.65 50.71 63.73 52.36 58.13 27.68 39.41 48.00 63.99 47.20 57.37 TeaRAG Hybrid ✔ 50.33 60.31 53.59 58.02 49.93 63.14 52.29 57.91 27.93 39.22 50.40 64.07 47.41 57.11 5.4 Ablation Study 5.4.1 Effect of Context Retrieval Methods.
+We primarily focus on two core retrieval paradigms: iterative and hybrid search.
+To further understand the role of these paradigms, we design the following context retrieval variants: • Single-G performs single-round graph retrieval to obtain knowledge triplets pertinent to the query, which are subsequently provided to an LLM for answer generation.
+• Single-S conducts single-round semantic retrieval to obtain chunks, then feeds them to an LLM for output.
+• Single-Con adopts a single-round hybrid retrieval strategy combining semantic and graph retrieval.
+The top-5 chunks and top-5 triplets are concatenated and passed to an LLM for answer generation.
+# Pairs indicates the number of preference pairs used for training.
+Iteration Outcome Format Process # Pairs # Steps NQ PopQA HotpotQA 2Wiki Musique Bamboogle Avg.
+EM F1 EM F1 EM F1 EM F1 EM F1 EM F1 EM F1 SFT ✘ ✘ ✘ - 1.47 38.56 47.46 46.56 50.67 28.86 38.23 26.39 31.99 18.99 27.57 36.00 47.96 32.56 40.65 ✔ ✘ ✘ 8,886 1.48 48.39 57.57 50.92 55.37 43.97 55.82 45.52 51.93 24.33 33.69 44.00 56.91 42.85 51.88 ✔ ✔ ✘ 9,198 1.48 48.42 57.49 51.22 55.43 43.58 55.79 46.09 51.97 23.91 33.30 44.00 58.23 42.87 52.03 ✔ ✔ ✔ 8,760 1.38 49.22 58.13 51.97 56.27 44.02 56.25 45.28 51.34 25.69 35.22 41.60 56.18 42.96 52.23 ✔ ✘ ✘ 5,024 1.57 42.11 49.42 46.30 49.76 39.47 49.18 37.76 40.86 17.91 22.62 39.20 46.37 37.12 43.03 ✔ ✔ ✘ 4,576 1.76 48.64 57.94 50.75 55.02 45.25 57.19 44.78 49.99 23.13 32.51 47.20 59.07 43.29 51.95 ✔ ✔ ✔ 4,760 1.35 48.89 58.98 51.28 55.84 45.62 58.88 46.72 53.48 26.02 36.69 43.20 54.58 43.62 53.07 ✔ ✔ ✘ 3,832 2.13 48.42 57.61 50.19 54.30 39.91 49.61 39.42 43.14 18.82 25.28 41.60 50.45 39.73 46.73 ✔ ✔ ✔ 2,941 1.31 50.06 59.71 51.98 56.08 46.59 59.48 47.89 54.21 26.98 37.34 47.20 59.89 45.12 54.45 • Single-PPR applies a hybrid retrieval approach incorporating semantic and graph retrieval.
+A KAG is constructed and refined using PPR, after which the top-5 ranked chunks and triplets are input to an LLM for answer generation.
+• TeaRAG-G employs iterative question decomposition via an LLM, retrieving relevant knowledge triplets exclusively through graph retrieval until the final answer is produced.
+• TeaRAG-S employs iterative question decomposition via an LLM, retrieving relevant chunks solely through semantic retrieval until the final answer is produced.
+• TeaRAG-Con employs a hybrid retrieval approach combining semantic and graph retrieval.
+For each step, it directly concatenates the top-5 chunks and top-5 triplets to form the context.
+An LLM then iteratively invokes this hybrid retrieval and decomposes the question until the final answer is obtained.
+It is worth noting that the Single-Con and TeaRAG-Con methods use 10 information units per retrieval, while all other methods use 5.
+We conduct an evaluation of context retrieval methods on two base models, with the results presented in Table 7.
+From this, we derive the following observations: (1) Agentic iterative retrieval excels by decomposing complex problems.
+This shows that by breaking down complex problems into simpler ones and solving them step by step, the retrieval system can better focus its information retrieval on a specific problem, thus obtaining more accurate results.
+(2) Hybrid retrieval achieves superior performance compared to using a single retrieval method.
+This indicates that hybrid retrieval leverages the strengths of both semantic and graph retrieval.
+The fusion of content retrieved by the two methods further enhances the LLM’s ability to answer questions, especially for non-iterative methods.
+(3) TeaRAG constructs a KAG and applies PPR-based filtering to increase the information density of retrieved content while preserving strong performance.
+This is because PPR’s co- occurrence-based mechanism removes irrelevant or verbose chunks and thereby further enhances accuracy.
+In contrast, although TeaRAG-Con utilizes hybrid retrieval, its direct concatenation of chunks and triplets increases input length and introduces extraneous noise.
+This is primarily because important information within the chunks can be lost during graph construction.
+Additionally, the triplets’ lack of sufficient context can lead to ambiguity and increase the difficulty for the LLM to comprehend.
+To conduct an in-depth analysis of the advantages offered by process rewards, we perform an ablation study specifically on process rewards.
+TeaRAG : A Token-Efficient Agentic Retrieval-Augmented Generation Framework NQ PopQA HotpotQA 2Wiki Musique Bamboogle EM Performance 30 TeaRAG-SFT TeaRAG-1 TeaRAG-2 TeaRAG-3 NQ PopQA HotpotQA 2Wiki Musique Bamboogle F1 Performance 30 TeaRAG- SFT TeaRAG-1 TeaRAG-2 TeaRAG-3 Models 40 50 60 Avg.
+32.6 40.6 43.0 52.2 43.6 53.1 45.1 54.5 EM F1 Fig.
+Performance of TeaRAG with Llama3-8B-Instruct as the LLM changes across IP-DPO iterations.
+The left and middle figures show the EM and F1 scores of TeaRAG on six specific datasets, respectively.
+The right figure displays the average EM and F1 scores of TeaRAG across the six datasets.
+NQ PopQA HotpotQA 2Wiki Musique Bamboogle EM Performance 30 TeaRAG-SFT TeaRAG-1 TeaRAG-2 TeaRAG-3 NQ PopQA HotpotQA 2Wiki Musique Bamboogle F1 Performance 30 TeaRAG- SFT TeaRAG-1 TeaRAG-2 TeaRAG-3 Models 45 55 Avg.
+38.4 47.4 46.5 55.9 47.0 56.3 47.4 57.1 EM F1 Fig.
+Performance of TeaRAG with Qwen2.5-14B-Instruct as the LLM changes across IP-DPO iterations.
+The left and middle figures show the EM and F1 scores of TeaRAG on six specific datasets, respectively.
+The right figure displays the average EM and F1 scores of TeaRAG across the six datasets.
+approach on Llama3-8B-Instruct, considering three distinct schemes: using only Outcome reward, using Outcome-Format reward, and using Outcome-Format-Process reward.
+We observe the following phenomena: (1) Process rewards effectively enhance model performance.
+By providing rewards for each intermediate step of the reasoning path, the LLM can learn from high-quality reasoning examples.
+The reward mechanism penalizes unnecessary reasoning steps that are not instrumental to problem-solving.
+In contrast, models trained without process rewards exhibit a tendency to gradually increase their reasoning step count.
+This phenomenon is attributed to the lack of intermediate supervision, which can reinforce redundant reasoning paths that ultimately lead to the correct result.
+With only outcome rewards, performance col- lapses by the second training round.
+The model learns to favor reasoning paths that reach the , Vol.
+correct answer despite being in the wrong format, undermining its ability to follow the intended reasoning structure.
+Similarly, when using both outcome and format rewards, collapse occurs by the third round.
+This failure mode is especially common in binary-choice comparison tasks, leading it to internalize misguided preferences for certain reasoning paths.
+Process rewards prevent this by construct- ing preference pairs under stricter criteria, blocking these spurious preferences and stabilizing training.
+TeaRAG-1, TeaRAG-2, and TeaRAG-3 refer to the models after 1, 2, and 3 rounds of DPO training, respectively.
+We can draw the following conclusions: (1) The performance of TeaRAG exhibits continuous enhancement as the number of IP-DPO rounds increases.
+The underlying mechanism is that each round of optimization leverages the outputs from the model of the preceding round.
+This enables the model to sequentially master and refine its reasoning paradigms.
+(2) The performance gains from IP-DPO exhibit diminishing returns with additional rounds.
+This occurs because the model’s reasoning capabilities begin to converge, establishing a stable inference pattern.
+After many rounds of iteration, the model consistently produces correct responses for many questions, causing the preference data to provide a diminishing learning signal and thus limiting further improvement.
+(3) IP-DPO demonstrates consistent and stable improvements across models of varying scales and families.
+This consistent success demonstrates IP-DPO’s broad applicability for enhancing reasoning across diverse LLMs.
+5.5 Hyper-Parameter Analysis 2 4 Number of Input Content per Retrieval 48 52 56 Score (a) Single-hop QA 2 4 Number of Input Content per Retrieval 40 50 Score (b) Multi-hop QA TeaRAG-8B (F1) Search-R1-base-7B+R (F1) TeaRAG-8B (EM) Search-R1-base-7B+R (EM) 2 4 Number of Input Content per Retrieval 40.0 42.5 45.0 47.5 50.0 52.5 55.0 Score (c) Overall QA Fig.
+Performance of TeaRAG-8B and Search-R1-base-7B+R across varying numbers of input content per retrieval.
+In this section, we investigate the impact of the number of input contents per retrieval on method performance.
+We compare the EM and F1 scores of TeaRAG-8B and Search-R1-base-7B+R, as well as TeaRAG-14B and Search-R1-base-14B+R.
+TeaRAG : A Token-Efficient Agentic Retrieval-Augmented Generation Framework 1 3 5 Number of Input Content per Retrieval 50 54 58 Score (a) Single-hop QA 2 4 Number of Input Content per Retrieval 45 55 Score (b) Multi-hop QA TeaRAG-14B (F1) Search-R1-base-14B+R (F1) TeaRAG-14B (EM) Search-R1-base-14B+R (EM) 2 4 Number of Input Content per Retrieval 42.5 45.0 47.5 50.0 52.5 55.0 57.5 Score (c) Overall QA Fig.
+Performance of TeaRAG-14B and Search-R1-base-14B+R across varying numbers of input content per retrieval.
+(1) The more contents are input per retrieval, the better the model performance, and TeaRAG generally outperforms the baseline.
+This indicates that TeaRAG is robust to variations in the number of input contents per retrieval and can maintain strong performance across different settings.
+(2) When the number of input contents per retrieval is small, TeaRAG cannot fully leverage the capabilities of LLMs.
+When the number is larger (≥3), it can achieve outstanding results.
+This is mainly because TeaRAG ’s training leverages PPR based on the co-occurrence mechanism.
+LLMs tend to focus on co-occurring data features, and when the number of input contents per retrieval is small, co-occurrence is difficult to achieve.
+This leads to a mismatch between inference and training, resulting in input distribution drift.
+When the number is sufficiently large, the information filtered by PPR has a higher information density, and at the same time, the LLM can exploit the co-occurrence in the data to achieve better performance.
+(3) TeaRAG is more scalable, with a more significant performance boost as the number of input contents per retrieval increases.
+This is due to the construction of KAG and effective PPR filtering, which introduce triplets to increase information density and accuracy, thus reducing irrelevant content for each input.
+In contrast, the baseline method typically hits a performance bottleneck once the number of inputs reaches 3, as traditional retrieval-and-rerank approaches still cannot avoid interference from irrelevant information in chunks.
+In this section, we explore the PPR hyperparameter 𝛼, which controls the focus of retrieved content.
+When 𝛼is small, PPR emphasizes the personalization vector, i.e., semantic information relevant to the query.
+When 𝛼is large, it prioritizes the structured information of co-occurrence links.
+We have the following observations: (1) TeaRAG is robust to changes in 𝛼.
+The performance of TeaRAG varies little for 𝛼between 0.1 and 0.7.
+This robustness stems from KAG, which is constructed from the outputs of two retrieval methods, ensuring that its content is already highly relevant to the query.
+(2) TeaRAG achieves better performance by balancing query relevance and co-occurrence relations.
+TeaRAG typically performs best when 𝛼is in the range 0.3 to 0.7.
+This indicates that PPR filtering effectively combines both factors to enhance information density and accuracy.
+(3) Greater emphasis on co-occurrence structure reduces the average number of content tokens per retrieval.
+This is because, as co-occurrence structure receives more weight, information , Vol.
+from triplet nodes connected to entities and chunks is more activated and ranked higher, thereby reducing the token count.
+This reveals a trade-off where despite fewer input tokens, missing important background leads to a significant performance drop, e.g., at 𝛼= 0.9.
+46.5 47.0 47.5 (a) Average EM Score 0.1 0.3 0.5 0.7 0.9 44.5 45.0 EM Score 56.5 57.0 57.5 (b) Average F1 Score TeaRAG-14B TeaRAG-8B 0.1 0.3 0.5 0.7 0.9 53.5 54.0 54.5 F1 Score 0.1 0.3 0.5 0.7 0.9 575 625 Content per Retrieval (c) Average Tokens of Content per Retrieval Fig.
+Performance and the average number of content tokens per retrieval on six QA benchmarks for TeaRAG-8B and TeaRAG-14B across varying 𝛼in PPR.
+0.2 0.4 0.6 0.8 1.0 Temperature 52 56 Score (a) Single-hop QA 0.2 0.4 0.6 0.8 1.0 Temperature 40.0 42.5 45.0 47.5 50.0 52.5 (b) Multi-hop QA 0.2 0.4 0.6 0.8 1.0 Temperature 44 48 52 (c) Overall QA TeaRAG-8B (F1) Search-R1-base-7B+R (F1) TeaRAG-8B (EM) Search-R1-base-7B+R (EM) Fig.
+Because the sampling temperature has a pronounced impact on LLM performance [4], we vary the generation temperature for TeaRAG-8B and Search-R1- base-7B+R to probe robustness.
+We have the following observations: (1) Agentic RAG methods are not sensitive to temperature.
+This is because agentic RAG not only requires the LLM to generate content, but also to ground its generation in retrieved external information, which reduces uncertainty.
+(2) TeaRAG-8B consistently outperforms Search-R1-base-7B+R across different temperatures, further demonstrating the effectiveness and robustness of TeaRAG.
+We performed a two- sided paired t-test on the overall QA results, and 𝑝< 0.05 indicates that our method is significantly better than Search-R1-base-7B+R.
+(3) As temperature increases, the performance of TeaRAG-8B exhibits a slight decline.
+A likely reason is that higher temperature induces more diverse reasoning paths, which increases variance , Vol.
+TeaRAG : A Token-Efficient Agentic Retrieval-Augmented Generation Framework and can occasionally lead to deviations from the retrieved evidence or extra, unnecessary steps, thereby reducing answer accuracy and consistency.
+Method Overall Training Time Training Time Inference Time Reward Time Training Steps Time/Step Memory Usage per GPU TeaRAG-8B 681m 85m 376m 220m 1,688 0.40m 42G Search-R1-base-7B 2,944m 1,320m 1,624m - 1,005 2.93m 79G TeaRAG-14B 752m 115m 417m 220m 1,513 0.49m 61G Search-R1-base-14B 4,958m 2,462m 2,496m - 1,005 4.93m 80G In this section, we provide an in-depth analysis of the training and inference efficiency of TeaRAG.
+For the training overhead, the statistics are summarized in the Table 9.
+First, TeaRAG requires less total training time compared to Search-R1, primarily because the IP-DPO framework decouples the training and sampling stages, thereby enhancing overall training efficiency.
+Furthermore, TeaRAG achieves lower memory consumption through LoRA training and without reliance on auxiliary models such as PPO critics.
+Inference efficiency tested on the 2WikiMultiHopQA development dataset, which consists of 12, 576 questions.
+Method Semantic Retrieval Graph Retrieval KAG+PPR Retrieval Time Generation Time Overall Time TeaRAG-8B 270s 282s 24s 578s 482s 1,061s Search-R1-base-7B+R 601s - - 601s 1,641s 2,243s TeaRAG-14B 281s 334s 22s 639s 495s 1,136s Search-R1-base-14B+R 525s - - 525s 2,655s 3,181s Furthermore, we assess the inference efficiency of TeaRAG in comparison with Search-R1, using the 2WikiMultiHopQA dataset as the evaluation benchmark.
+The inference time for each stage is presented in Table 10.
+Our analysis yields three key observations: (1) The overall inference time of TeaRAG is significantly lower than that of Search-R1.
+This reduction can be attributed to the IP-DPO training method, which reduces the reasoning steps, thereby avoiding overthinking and redundant retrieval steps.
+However, more concise triplets retrieved by graph retrieval effectively shortens the retrieved content, relieving the generation burden on the LLM.
+Moreover, graph retrieval and semantic retrieval can run in parallel, thereby shortening the total retrieval time.
+Nevertheless, parallel retrieval is not implemented in our current work, as it is not the focus of our work.
+This confirms that TeaRAG can efficiently leverage co-occurrence relationships to produce higher–information-density retrieval content.
+5.7 Case Study In this section, we present a case study of TeaRAG-8B and Search-R1-base-7B+R to gain a clearer understanding of TeaRAG’s advantages.
+As shown in Table 11, we observe two advantages of TeaRAG-8B.
+First, the content retrieved by TeaRAG-8B effectively increases information density by introducing knowledge triplets, and it further strengthens confidence in the correct information , Vol.
+In addition, TeaRAG-8B effectively reduces the number of iterations in the reasoning path, fully leveraging available information to arrive at the correct answer.
+In contrast, Search-R1-base-7B+R pulls in a large amount of document content, which distracts the model from effectively capturing key information to obtain the correct answer, and the model exhibits overthinking and redundant retrieval, leading to poor overall token efficiency.
+Question: Where was the place of death of Alexander Carl Otto Westphal’s father?
+Ground Truth: Kreuzlingen TeaRAG-8B: Step 1: Important entity: Alexander Carl Otto Westphal Subquery: Who was the father of Alexander Carl Otto Westphal?
+<Reference> Evidence 1: Title: "Alexander Carl Otto Westphal" Text: number of significant sci- entists, including Otto Lowenstein (1889-1965), with whom he was co-author of "Experimentelle und klinische Studien zur Physiologie und Pathologie der Pupillenbewegungen, mit besonderer Berücksichtigung der Schizophrenie" ...
+Evidence 2: Title: "Alexander Carl Otto Westphal" Text: Alexander Carl Otto Westphal Alexander Carl Otto Westphal (18 May 1863, Berlin – 9 January 1941, Bonn) was a German neurologist and psychiatrist...
+Evidence 3: Triplet: Alexander Carl Otto Westphal father Carl Friedrich Otto Westphal Evidence 4: Triplet: Alexander Carl Otto Westphal son of Carl Friedrich Otto Westphal Evidence 5: Title: "Carl Friedrich Otto Westphal" Text: ... Carl Friedrich Otto Westphal Karl Friedrich Otto Westphal (23 March 1833, in Berlin – 27 January 1890, in Kreuzlingen) was a German psychiatrist from Berlin.
+He was the son of Otto Carl Friedrich Westphal (1800–1879) and Karoline Friederike Heine and the father of Alexander Karl Otto Westphal (1863-1941)... </Reference> Summary: The fact Alexander Carl Otto Westphal’s father Carl Friedrich Otto Westphal died in Kreuzlingen logically implies the answer: Kreuzlingen.
+Final answer: Kreuzlingen Search-R1-base-7B+R: <think> I need to find the place of death of Alexander Carl Otto Westphal’s father.
+</think> <search> Alexander Carl Otto Westphal’s father </search> <information> Doc 1 (Title: "Carl Friedrich Otto Westphal") Carl Friedrich Otto Westphal Karl Friedrich Otto Westphal (23 March 1833, in Berlin – 27 January 1890, in Kreuzlingen) was a German psychiatrist from Berlin... Doc 2 (Title: "Alexander Carl Otto Westphal") Alexander Carl Otto Westphal Alexander Carl Otto Westphal (18 May 1863, Berlin – 9 January 1941, Bonn) was a German neurologist and psychiatrist... [3 more docs...] </information> <think> I found out that Alexander Carl Otto Westphal’s father is Carl Friedrich Otto Westphal.
+Now I need to find the place of death of his father, Otto Carl Friedrich Westphal.
+</think> <search> place of death of Otto Carl Friedrich Westphal </search> <information> Doc 1 (Title: "Carl Friedrich Otto Westphal") Carl Friedrich Otto Westphal Karl Friedrich Otto Westphal (23 March 1833, in Berlin – 27 January 1890, in Kreuzlingen) was a German psychiatrist from Berlin.
+He was the son of Otto Carl Friedrich Westphal... [4 more docs...] </information> <think> I found out that Otto Carl Friedrich Westphal died in Berlin.
+Now I need to find the place of death of his father, Otto Carl Friedrich Westphal.
+</think> <search> place of death of Otto Carl Friedrich Westphal </search> <information> [5 docs with similar information...]</information> <think> I found out that Otto Carl Friedrich Westphal died in Berlin.
+TeaRAG : A Token-Efficient Agentic Retrieval-Augmented Generation Framework 6 Conclusion In this work, we explore a token-efficient agentic RAG framework that aims to improve the token utilization of reasoning paths while performing agentic RAG tasks.
+We observe that better token efficiency relies on increasing the information density of each retrieved content and reducing the number of reasoning iterations.
+TeaRAG provides a fully automated agentic pipeline, including important entity recognition, subquery generation, context retrieval, summary generation, and final answer generation.
+To raise the information density per retrieval step, we incorporate high-information-density knowledge triplets and adopt a hybrid retrieval strategy that combines semantic and graph retrieval.
+We further construct a KAG and apply co-occurrence-based PPR to preserve rich context and boost information density.
+To reduce the number of reasoning iterations, we introduce IP-DPO, which uses process-aware rewards to supervise the reasoning path, preventing overthinking and redundant retrieval.
+Extensive experiments demonstrate the effectiveness of our approach and its superior token efficiency.
+[2] Akari Asai, Zeqiu Wu, Yizhong Wang, Avirup Sil, and Hannaneh Hajishirzi.
+[3] Tom Brown, Benjamin Mann, Nick Ryder, Melanie Subbiah, Jared D Kaplan, Prafulla Dhariwal, Arvind Neelakantan, Pranav Shyam, Girish Sastry, Amanda Askell, et al.
+[5] Jianlv Chen, Shitao Xiao, Peitian Zhang, Kun Luo, Defu Lian, and Zheng Liu.
+arXiv:2309.07597 [cs.CL] [6] Liyi Chen, Panrong Tong, Zhongming Jin, Ying Sun, Jieping Ye, and Hui Xiong.
+Plan-on-Graph: Self-Correcting Adaptive Planning of Large Language Model on Knowledge Graphs.
+[7] Xingyu Chen, Jiahao Xu, Tian Liang, Zhiwei He, Jianhui Pang, Dian Yu, Linfeng Song, Qiuzhi Liu, Mengfei Zhou, Zhuosheng Zhang, et al.
+[8] Alejandro Cuadron, Dacheng Li, Wenjie Ma, Xingyao Wang, Yichuan Wang, Siyuan Zhuang, Shu Liu, Luis Gaspar Schroeder, Tian Xia, Huanzhi Mao, et al.
+The danger of overthinking: Examining the reasoning-action dilemma in agentic tasks.
+[9] Darren Edge, Ha Trinh, Newman Cheng, Joshua Bradley, Alex Chao, Apurva Mody, Steven Truitt, Dasha Metropolitansky, Robert Osazuwa Ness, and Jonathan Larson.
+From local to global: A graph rag approach to query-focused summarization.
+[11] Jiaxuan Gao, Wei Fu, Minyang Xie, Shusheng Xu, Chuyi He, Zhiyu Mei, Banghua Zhu, and Yi Wu.
+Beyond Ten Turns: Unlocking Long-Horizon Agentic Search with Large-Scale Asynchronous RL.
+[12] Yunfan Gao, Yun Xiong, Xinyu Gao, Kangxiang Jia, Jinliu Pan, Yuxi Bi, Yi Dai, Jiawei Sun, Haofen Wang, and Haofen Wang.
+[13] Aaron Grattafiori, Abhimanyu Dubey, Abhinav Jauhri, Abhinav Pandey, Abhishek Kadian, Ahmad Al-Dahle, Aiesha Letman, Akhil Mathur, Alan Schelten, Alex Vaughan, et al.
+[14] Zirui Guo, Lianghao Xia, Yanhua Yu, Tu Ao, and Chao Huang.
+[15] Bernal Jiménez Gutiérrez, Yiheng Shu, Yu Gu, Michihiro Yasunaga, and Yu Su.
+[16] Bernal Jiménez Gutiérrez, Yiheng Shu, Weijian Qi, Sizhe Zhou, and Yu Su.
+From rag to memory: Non-parametric continual learning for large language models.
+[17] Xiaoxin He, Yijun Tian, Yifei Sun, Nitesh Chawla, Thomas Laurent, Yann LeCun, Xavier Bresson, and Bryan Hooi.
+[18] Xanh Ho, Anh-Khoa Duong Nguyen, Saku Sugawara, and Akiko Aizawa.
+Constructing A Multi-hop QA Dataset for Comprehensive Evaluation of Reasoning Steps.
+[19] Edward J Hu, Yelong Shen, Phillip Wallis, Zeyuan Allen-Zhu, Yuanzhi Li, Shean Wang, Lu Wang, Weizhu Chen, et al.
+[20] Jian Hu, Jason Klein Liu, Haotian Xu, and Wei Shen.
+Reinforce++: An efficient rlhf algorithm with robustness to both prompt and reward models.
+[21] Hamish Ivison, Yizhong Wang, Jiacheng Liu, Zeqiu Wu, Valentina Pyatkin, Nathan Lambert, Noah A Smith, Yejin Choi, and Hanna Hajishirzi.
+Unpacking dpo and ppo: Disentangling best practices for learning from preference feedback.
+[22] Aaron Jaech, Adam Kalai, Adam Lerer, Adam Richardson, Ahmed El-Kishky, Aiden Low, Alec Helyar, Aleksander Madry, Alex Beutel, Alex Carney, et al.
+[23] Huiqiang Jiang, Qianhui Wu, Chin-Yew Lin, Yuqing Yang, and Lili Qiu.
+[24] Pengcheng Jiang, Lang Cao, Ruike Zhu, Minhao Jiang, Yunyi Zhang, Jimeng Sun, and Jiawei Han.
+[25] Pengcheng Jiang, Xueqiang Xu, Jiacheng Lin, Jinfeng Xiao, Zifeng Wang, Jimeng Sun, and Jiawei Han.
+2025. s3: You Don’t Need That Much Data to Train a Search Agent via RL.
+[26] Bowen Jin, Jinsung Yoon, Priyanka Kargupta, Sercan O Arik, and Jiawei Han.
+An Empirical Study on Reinforce- ment Learning for Reasoning-Search Interleaved LLM Agents.
+[27] Bowen Jin, Hansi Zeng, Zhenrui Yue, Dong Wang, Hamed Zamani, and Jiawei Han.
+Search-r1: Training llms to reason and leverage search engines with reinforcement learning.
+[28] Jiajie Jin, Yutao Zhu, Xinyu Yang, Chenghao Zhang, and Zhicheng Dou.
+[29] Adam Tauman Kalai, Ofir Nachum, Santosh S Vempala, and Edwin Zhang.
+[30] Vladimir Karpukhin, Barlas Oguz, Sewon Min, Patrick SH Lewis, Ledell Wu, Sergey Edunov, Danqi Chen, and Wen-tau Yih.
+[31] Saeed Khaki, JinJin Li, Lan Ma, Liu Yang, and Prathap Ramachandra.
+RS-DPO: A Hybrid Rejection Sampling and Direct Preference Optimization Method for Alignment of Large Language Models.
+[32] Robert Kirk, Ishita Mediratta, Christoforos Nalmpantis, Jelena Luketina, Eric Hambro, Edward Grefenstette, and Roberta Raileanu.
+[33] Tom Kwiatkowski, Jennimaria Palomaki, Olivia Redfield, Michael Collins, Ankur Parikh, Chris Alberti, Danielle Epstein, Illia Polosukhin, Jacob Devlin, Kenton Lee, et al.
+[34] Hanyu Lai, Xiao Liu, Hao Yu, Yifan Xu, Iat Long Iong, Shuntian Yao, Aohan Zeng, Zhengxiao Du, Yuxiao Dong, and Jie Tang.
+doi:10.1145/3729421 [35] Patrick Lewis, Ethan Perez, Aleksandra Piktus, Fabio Petroni, Vladimir Karpukhin, Naman Goyal, Heinrich Küttler, Mike Lewis, Wen-tau Yih, Tim Rocktäschel, et al.
+[36] Xiaoxi Li, Guanting Dong, Jiajie Jin, Yuyao Zhang, Yujia Zhou, Yutao Zhu, Peitian Zhang, and Zhicheng Dou.
+[37] Xiaopeng Li, Lixin Su, Pengyue Jia, Suqi Cheng, Junfeng Wang, Dawei Yin, and Xiangyu Zhao.
+Agent4Ranking: Semantic Robust Ranking via Personalized Query Rewriting Using Multi-agent LLMs.
+[38] Lei Liang, Zhongpu Bo, Zhengke Gui, Zhongshu Zhu, Ling Zhong, Peilong Zhao, Mengshu Sun, Zhiqiang Zhang, Jun Zhou, Wenguang Chen, et al.
+[39] Haoran Luo, Guanting Chen, Qika Lin, Yikai Guo, Fangzhi Xu, Zemin Kuang, Meina Song, Xiaobao Wu, Yifan Zhu, Luu Anh Tuan, et al.
+TeaRAG : A Token-Efficient Agentic Retrieval-Augmented Generation Framework [40] Yuanjie Lyu, Zihan Niu, Zheyong Xie, Chao Zhang, Tong Xu, Yang Wang, and Enhong Chen.
+Retrieve-Plan- Generation: An Iterative Planning and Answering Framework for Knowledge-Intensive LLM Generation.
+[41] Shengjie Ma, Chengjin Xu, Xuhui Jiang, Muzhi Li, Huaren Qu, Cehao Yang, Jiaxin Mao, and Jian Guo.
+Think-on- graph 2.0: Deep and faithful large language model reasoning with knowledge-guided retrieval augmented generation.
+[42] Xinbei Ma, Yeyun Gong, Pengcheng He, Hai Zhao, and Nan Duan.
+[43] Iain Mackie, Ivan Sekulic, Shubham Chatterjee, Jeffrey Dalton, and Fabio Crestani.
+GRM: generative relevance modeling using relevance-aware sample estimation for document retrieval.
+[44] Alex Mallen, Akari Asai, Victor Zhong, Rajarshi Das, Daniel Khashabi, and Hannaneh Hajishirzi.
+When Not to Trust Language Models: Investigating Effectiveness of Parametric and Non-Parametric Memories.
+[45] Long Ouyang, Jeffrey Wu, Xu Jiang, Diogo Almeida, Carroll Wainwright, Pamela Mishkin, Chong Zhang, Sandhini Agarwal, Katarina Slama, Alex Ray, et al.
+[46] Arka Pal, Deep Karkhanis, Samuel Dooley, Manley Roberts, Siddartha Naidu, and Colin White.
+[47] Richard Yuanzhe Pang, Weizhe Yuan, He He, Kyunghyun Cho, Sainbayar Sukhbaatar, and Jason Weston.
+[48] Ofir Press, Muru Zhang, Sewon Min, Ludwig Schmidt, Noah A Smith, and Mike Lewis.
+[49] Rafael Rafailov, Archit Sharma, Eric Mitchell, Christopher D Manning, Stefano Ermon, and Chelsea Finn.
+Direct preference optimization: Your language model is secretly a reward model.
+[50] Bhaskarjit Sarmah, Dhagash Mehta, Benika Hall, Rohan Rao, Sunil Patel, and Stefano Pasquali.
+Hybridrag: Inte- grating knowledge graphs and vector retrieval augmented generation for efficient information extraction.
+In Proceedings of the 5th ACM International Conference on AI in Finance.
+[51] John Schulman, Filip Wolski, Prafulla Dhariwal, Alec Radford, and Oleg Klimov.
+[52] Zhihong Shao, Peiyi Wang, Qihao Zhu, Runxin Xu, Junxiao Song, Xiao Bi, Haowei Zhang, Mingchuan Zhang, YK Li, Yang Wu, et al.
+Deepseekmath: Pushing the limits of mathematical reasoning in open language models.
+[53] Yaorui Shi, Sihang Li, Chang Wu, Zhiyuan Liu, Junfeng Fang, Hengxing Cai, An Zhang, and Xiang Wang.
+[54] Huatong Song, Jinhao Jiang, Yingqian Min, Jie Chen, Zhipeng Chen, Wayne Xin Zhao, Lei Fang, and Ji-Rong Wen.
+[55] Huatong Song, Jinhao Jiang, Wenqing Tian, Zhipeng Chen, Yuhuan Wu, Jiahao Zhao, Yingqian Min, Wayne Xin Zhao, Lei Fang, and Ji-Rong Wen.
+R1-Searcher++: Incentivizing the Dynamic Knowledge Acquisition of LLMs via Reinforcement Learning.
+[56] Hao Sun, Zile Qiao, Jiayan Guo, Xuanbo Fan, Yingyan Hou, Yong Jiang, Pengjun Xie, Fei Huang, and Yan Zhang.
+[57] Jiashuo Sun, Chengjin Xu, Lumingyuan Tang, Saizhuo Wang, Chen Lin, Yeyun Gong, Lionel Ni, Heung-Yeung Shum, and Jian Guo.
+Think-on-Graph: Deep and Responsible Reasoning of Large Language Model on Knowledge Graph.
+[60] Songjun Tu, Jiahao Lin, Xiangyu Tian, Qichao Zhang, Linjing Li, Yuqian Fu, Nan Xu, Wei He, Xiangyuan Lan, Dongmei Jiang, et al.
+[61] Prakhar Verma, Sukruta Prakash Midigeshi, Gaurav Sinha, Arno Solin, Nagarajan Natarajan, and Amit Sharma.
+[62] Hongru Wang, Cheng Qian, Wanjun Zhong, Xiusi Chen, Jiahao Qiu, Shijue Huang, Bowen Jin, Mengdi Wang, Kam- Fai Wong, and Heng Ji.
+[63] Lei Wang, Chen Ma, Xueyang Feng, Zeyu Zhang, Hao Yang, Jingsen Zhang, Zhiyuan Chen, Jiakai Tang, Xu Chen, Yankai Lin, et al.
+[64] Liang Wang, Nan Yang, Xiaolong Huang, Binxing Jiao, Linjun Yang, Daxin Jiang, Rangan Majumder, and Furu Wei.
+[65] Shuting Wang, Xin Yu, Mang Wang, Weipeng Chen, Yutao Zhu, and Zhicheng Dou.
+[66] Ziliang Wang, Xuhui Zheng, Kang An, Cijun Ouyang, Jialu Cai, Yuhang Wang, and Yichao Wu.
+[67] Jinbo Wen, Cheng Su, Jiawen Kang, Jiangtian Nie, Yang Zhang, Jianhang Tang, Dusit Niyato, and Chau Yuen.
+[68] Wei Xiong, Jiarui Yao, Yuhui Xu, Bo Pang, Lei Wang, Doyen Sahoo, Junnan Li, Nan Jiang, Tong Zhang, Caiming Xiong, et al.
+A minimalist approach to llm reasoning: from rejection sampling to reinforce.
+[69] Derong Xu, Wei Chen, Wenjun Peng, Chao Zhang, Tong Xu, Xiangyu Zhao, Xian Wu, Yefeng Zheng, Yang Wang, and Enhong Chen.
+[70] Derong Xu, Pengyue Jia, Xiaopeng Li, Yingyi Zhang, Maolin Wang, Qidong Liu, Xiangyu Zhao, Yichao Wang, Huifeng Guo, Ruiming Tang, et al.
+[71] Derong Xu, Tong Xu, Shiwei Wu, Jingbo Zhou, and Enhong Chen.
+[72] Derong Xu, Ziheng Zhang, Zhenxi Lin, Xian Wu, Zhihong Zhu, Tong Xu, Xiangyu Zhao, Yefeng Zheng, and Enhong Chen.
+[74] An Yang, Baosong Yang, Beichen Zhang, Binyuan Hui, Bo Zheng, Bowen Yu, Chengyuan Li, Dayiheng Liu, Fei Huang, Haoran Wei, et al.
+[75] Zhilin Yang, Peng Qi, Saizheng Zhang, Yoshua Bengio, William Cohen, Ruslan Salakhutdinov, and Christopher D Manning.
+[76] Shunyu Yao, Jeffrey Zhao, Dian Yu, Nan Du, Izhak Shafran, Karthik Narasimhan, and Yuan Cao.
+[77] Chuanyue Yu, Kuo Zhao, Yuhan Li, Heng Chang, Mingjian Feng, Xiangzhe Jiang, Yufei Sun, Jia Li, Yuzhi Zhang, Jianxin Li, et al.
+[78] Qiying Yu, Zheng Zhang, Ruofei Zhu, Yufeng Yuan, Xiaochen Zuo, Yu Yue, Weinan Dai, Tiantian Fan, Gaohong Liu, Lingjun Liu, et al.
+[79] Yue Yu, Wei Ping, Zihan Liu, Boxin Wang, Jiaxuan You, Chao Zhang, Mohammad Shoeybi, and Bryan Catanzaro.
+[80] Zheng Yuan, Hongyi Yuan, Chengpeng Li, Guanting Dong, Keming Lu, Chuanqi Tan, Chang Zhou, and Jingren Zhou.
+[81] Zhenrui Yue, Honglei Zhuang, Aijun Bai, Kai Hui, Rolf Jagerman, Hansi Zeng, Zhen Qin, Dong Wang, Xuanhui Wang, and Michael Bendersky.
+[82] Zhiyuan Zeng, Qinyuan Cheng, Zhangyue Yin, Bo Wang, Shimin Li, Yunhua Zhou, Qipeng Guo, Xuanjing Huang, and Xipeng Qiu.
+Scaling of search and learning: A roadmap to reproduce o1 from reinforcement learning perspective.
+[83] Wenlin Zhang, Xiangyang Li, Kuicai Dong, Yichao Wang, Pengyue Jia, Xiaopeng Li, Yingyi Zhang, Derong Xu, Zhaocheng Du, Huifeng Guo, et al.
+[84] Xiangrong Zhu, Yuexiang Xie, Yi Liu, Yaliang Li, and Wei Hu.

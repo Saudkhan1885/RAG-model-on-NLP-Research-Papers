@@ -1,0 +1,454 @@
+Microwave and Acoustic Absorption Metamaterials Sichao Qu*, Ping Sheng† Department of Physics, The Hong Kong University of Science and Technology Clear Water Bay, Kowloon, Hong Kong, China Wave absorption metamaterials have been an enduring topic over the past two decades, propelled not only by novel scientific advances, but also by their extensive application potential.
+In this review, we aim to provide some general insights into the absorption mechanism common to both microwave and acoustic systems.
+By establishing a universal model for resonance-based metamaterials, we present the theoretical conditions for broadband impedance matching and introduce the fundamental causal limit as an evaluation tool for absorption performance.
+Under this integrated framework, we survey the recent advances on metamaterials absorption in both microwave and acoustic systems, with the focus on those that pushed the overall performance close to the causal limit.
+We take note of some new, emerging metastructures that can circumvent the constraint imposed by causal limit, thereby opening a new avenue to low-frequency absorption.
+This review concludes by discussing the existing challenges with possible solutions and the broad horizon for future developments.
+INTRODUCTION Wave absorption is important to many aspects of our daily life.
+We rely on ultraviolet absorption by atmospheric molecules to protect us from skin damage.
+The solar cells absorb the sunlight through the photovoltaic mechanism to provide green energy.
+Capture and processing of the ubiquitous microwave signals are now the basis of high- speed communication that is indispensable in our society.
+We install sound-absorbing materials in buildings to alleviate the noise problems, and/or improve the indoor auditory experience.
+In view of such diverse significance of wave absorption, the development of high-performance broadband absorbers has long been a widely pursued topic.
+However, for traditional materials [1, 2], such as porous absorptive foam, there exist inherent restrictions on material properties, thereby leading to the low tunability of the absorption spectrum.
+Thanks to the revolutionary development of the metamaterials [3-9], which are artificial composite structures that rely on the interaction between the structural geometry, material characteristics, and wave properties for the resulting wave manipulation capabilities, we are now presented with myriad possibilities to tune the metamaterial functionalities that cannot be found in nature.
+In particular, it becomes possible to customize the absorption spectrum according to the specific targets in different application scenarios.
+An essential element in the absorber design is impedance matching in the desired frequency band to avoid reflection from the sample.
+However, it turns out that associated with impedance matching there is another important consideration—sample thickness.
+In practice, it is always a challenge to attain high dissipation in the low-frequency * Corresponding email 1: squ@connect.ust.hk; † Corresponding email 2: sheng@ust.hk; range within a given wavelength, because for any linear response system, the dissipation coefficient is a quadratic function of frequency [10].
+Even if some metamaterials can take advantage of the low-frequency modes to achieve excellent absorption with a thin sample thickness, we will see that their operating bandwidth is usually extremely narrow.
+Therefore, a natural question arises: is there some general constraint between the absorption spectrum and the sample thickness?
+The answer turns out to be “yes” for arbitrary linear, passive, and time-invariant systems.
+Theoretical studies revealed that the integral of the reflection coefficient in the logarithmic dB scale, concerning wavelength, represents a minimum sample thickness (apart from some constants) that must be smaller than the actual sample thickness.
+This well-known relation is called causal limit or causality constraint [11, 12].
+Therefore, for a given available space, we can know in advance the maximal absorption performance over the desired frequency band [13].
+One can also turn the causal limit into an effective evaluation tool [14] for optimizing absorber performance to approach the causal optimality through iterations of the absorber design parameters.
+The integrated consideration of impedance matching and causal limit provides an objective perspective for this review article to survey the microwave and acoustic absorption metamaterials.
+In what follows, we first make concrete the theoretical framework in Section II by superposing Lorentzian functions, which can be used to analyze any linear wave systems with the causal response.
+Based on this framework, we derive the theoretical conditions for an absorber to achieve broadband impedance matching condition while simultaneously also approaching the causal limit.
+This is followed by a survey of the representative Review Manuscript for PHYSICAL REVIEW APPLIED 2 / 18 works in the microwave and airborne acoustic absorption systems in Section III.
+In particular, we focus on the transition from local resonances to broadband absorption along the development trajectory of metamaterial absorbers.
+Defined by the causal limit, optimal broadband absorbers are observed to emerge with diverse design approaches.
+Section IV notes the very recent works that can mitigate/circumvent the restriction imposed by the original causal limit.
+We conclude in Section V by delineating the challenges faced by metamaterial absorbers in the transition to products and the broad horizons when such challenges can be met.
+Model definitions Due to the subwavelength feature of the metamaterials, we model wave absorption phenomenon as a one-dimensional problem (i.e., normal incidence) for simplicity.
+This is justified because even at oblique incidence, the phase difference across the subwavelength sample surface is small, as long as the incidence angle is not close to 90 degrees.
+To unify the description of both the microwave and acoustic systems, we adopt the following mapping [15]: 𝜙→𝐻, 𝑝 for magnetic field and acoustic pressure modulation, respectively; while the counterpart to 𝜙 is 𝜑, which denotes either the electric field 𝐸 or acoustic (particle) displacement velocity 𝑣 .
+It is understood that the electromagnetic (EM) fields are transverse (TEM mode), and the acoustic field 𝑝 is scalar in character, with a longitudinal velocity field 𝑣.
+We note that both 𝜙௜ and 𝜙௥ , where the subscripts 𝑖, 𝑟 denote incidence and reflection, respectively, are plane waves with the phase variation 𝑒௜ሺ௞௫ିఠ௧ሻ , where 𝑘, 𝜔 denote the wavevector and angular frequency, respectively, while 𝑥 represents the direction of wave propagation, and 𝑡 is time.
+In Fig.1(a), consider an incident field 𝜙௜ incident on the interface between the air and metamaterials, defined to be at 𝑥ൌ0 .
+To eliminate transmission, we specify a Neumann boundary condition 𝜕௫𝜙|௫ୀௗൌ0 on the backside of the sample (i.e., perfect electric conductor boundary for EM case and hard boundary for the acoustic case).
+The reflection coefficient is given by , s c r i s c x Z Z R Z Z        (1) where 𝑍௖ denotes the generalized impedance of the incident medium, i.e., the characteristic admittance ඥ𝜖଴/𝜇଴ in the EM case, or characteristic impedance ඥ𝜌଴𝐵଴ in the acoustic case.
+Here 𝜖଴ , 𝜇଴ denote permittivity and permeability in EM case while 𝜌଴ , 𝐵଴ denote mass density and bulk modulus in acoustic case.
+And the generalized surface impedance 𝑍௦ is defined by , s x Z     (2) where both 𝜙 and 𝜑 are the total fields (summation of forward and backward waves).
+In the absence of transmission, the absorption coefficient is given by 𝐴ൌ1 െ |𝑅|ଶ according to energy conservation, which can be further expressed as 1 .
+s c s c Z Z A Z Z    (3) Impedance matching is realized when 𝑍௦ൌ𝑍଴ , at which 𝐴ൌ1 .
+For the ease of ensuing theory formulation, we introduce the Green function 𝐺ሺ𝑥, 𝑥′ሻ [15, 16] to characterize the response of metamaterials.
+In particular, by investigating the surface response (𝑥ൌ𝑥ᇱൌ0), we can link 𝑍௦ with 𝐺ሺ𝜔ሻ by the formula:  .
+(4), we learn that the surface impedance 𝑍௦ can be obtained once 𝐺ሺ𝜔ሻ is known.
+Green function for multiple resonances Within a metamaterial, multiple resonant states can be excited by an incident wave.
+By projecting these states onto the material-air interface, we can obtain the overall response, given by the superposition of the Lorentzian functions  2 , N i i i i G i           (5) where 𝜔௜, 𝛼௜ and 𝛽௜ are the 𝑖୲୦ resonance frequency, oscillation strength and dissipation factor, respectively.
+The coefficients (𝜔௜, 𝛼௜ and 𝛽௜ ) in 𝐺ሺ𝜔ሻ can be expressed in terms of the eigenfunctions of the absorption sample, which may be evaluated either analytically when possible, or numerically when analytical solutions are difficult to obtain.
+The eigenfunctions are defined to be those obtained by setting the Dirichlet boundary condition on the sample Fig.
+1 (a) Schematic illustration of the metamaterial absorbing layer, modelled as a one-dimensional problem.
+𝜙௜ is the incident field and 𝜙௥ is the reflected field.
+(b) The complex frequency plane of lnሺ|𝑅 |) with a schematic illustration for the locations of its zeros (red circles) and poles (blue crosses).
+Dots encircled by the dashed line are the set of 𝜔௡ defined on the upper complex plane, where Imሺ𝜔௡ሻ൐0.
+Review Manuscript for PHYSICAL REVIEW APPLIED 3 / 18 surface thus being non-radiating in nature.
+For related examples of mode expansion theory, one can refer to Ref.
+We note that since each Lorentzian function follows the Kramers-Kronig relations [18], which is derived based on the assumption of linearity and causality, the summation 𝐺ሺ𝜔ሻ must also inherit these properties.
+[19] rigorously proved that all causal functions can be approximated by the superpositions of Lorentzian functions to arbitrary precision.
+(5), our model is universal and can be used to describe any causal wave system, which serves as one of the theoretical bases of our following analysis of the resonance-based metamaterials.
+C. Causal limit as an evaluation tool For any linear and passive absorber, its reflected wave 𝜙௥ሺ𝑡ሻ can only depend on the incident wave before the current time instant 𝑡.
+Mathematically, it can be formulated in the form of a convolution integral: ( ) ( ) ( ) , r i t K t d         (6) where 𝐾ሺ𝜏ሻ is the response kernel function in the time domain, whose Fourier transform gives the reflection coefficient in the frequency domain, i.e., 𝑅ሺ𝜔ሻൌℱሼ𝐾ሺ𝜏ሻሽ.
+By analyzing the analyticity of a derivative function containing 𝑅ሺ𝜔ሻ, we can obtain the following relation [11, 12, 20]: 2 0 Im( ) ln | ( ) | .
+n n n d d R c F           (7) Here 𝑑 is the thickness of the absorber, 𝑐଴ is the wave speed in the ambient environment, and 𝜔௡ denotes the zeros of In ሺ|𝑅|ሻ that are located in the upper half-plane of complex frequency plane, i.e., Imሺω୬ሻ൐0 [see Fig.1(b)].
+For EM and acoustic cases, the dimensionless factor 𝐹 is defined by eff 0 eff (Acoustics) , (EM) B B F        (8) with 𝜇ୣ୤୤, 𝐵ୣ୤୤ being the effective permeability and effective bulk modulus of the metamaterials at the static limit 𝜔→0.
+(7) into an inequality, known as the causal limit min 0 ln |1 ( ) | , F d d A d         (9) where we have substituted reflection 𝑅 by absorption 𝐴 and angular frequency 𝜔 by the wavelength 𝜆. 𝑑୫୧୬ is noted to be the minimal thickness dictated by the causal limit.
+(9) that perfect absorption for all frequencies is impossible with a finite sample thickness, i.e., the integral does not converge.
+(9) explains why the low-frequency absorption is difficult with a thin sample because the long-wavelength part of the integral is dominant in determining the value of 𝑑୫୧୬.
+We introduce a causality ratio [14] as a tool for evaluating the absorption performance, given by min .
+c d R d  (10) If 𝑅௖ൌ1, all the zeros [red circles in Fig.
+1(b)] must shift to the lower plane and thus the absorber is defined to be causally ‘optimal’ [14, 20].
+We will show this condition to be achievable by increasing either the dissipation or the mode density.
+It should be noted that if there exists a zero exactly on the real frequency axis in Fig.
+1(b), such a condition is regarded as critical coupling [21], which, however, is not the necessary condition for causal optimality.
+We emphasize that when evaluating the performance of an absorber, the evaluation index 𝑅௖ should be used together with the operating bandwidth, since single band absorber can also realize 𝑅௖ൌ1 (see examples in Ref.
+Therefore, in what follows, we will derive the condition for broadband impedance matching while exploring how to approach the causal optimality simultaneously.
+D. Theoretical conditions for broadband impedance matching Consider an idealized collection of resonances with a continuum distribution of resonance frequencies, i.e., Ω ∈ ሾ𝜔ଵ, ∞ሻ.
+We define the mode density to be 𝐷ሺ𝜔ሻൌ𝑑𝑁/𝑑𝜔, where 𝑑𝑁 is the mode number within the frequency interval ሾ𝜔, 𝜔൅𝑑𝜔ሿ.
+(5) can be alternatively formulated as  2 ( ) ( ) , ( ) G D i d                (11) which can be divided into real and imaginary parts as follows.
+Based on the small dissipation assumption (i.e., 𝛽≪𝜔), we can utilize the asymptotic definition of the Dirac delta function [22] to obtain   1 2 2 ( ) ( ) ( ) ( ) ( ) .
+D G P d i D d                        (12) The principal value of the first term on the right-hand side, can be approximately treated as zero for 𝜔൐𝜔ଵ .
+Our present target is to attain impedance matching over a broadband frequency range above 𝜔ଵ.
+(3), Review Manuscript for PHYSICAL REVIEW APPLIED 4 / 18 this requires Imሾ𝐺ሺ𝜔ሻሿ≅1/ሺ𝜔𝑍ୡሻ .
+(12), we have the impedance matching condition for the continuum model ( ) ( ) .
+c D Z     (13) By substituting Eq.
+(11), an analytical form for idealized continuous resonances can be derived from 2 0 , ) 2 / ( ( ) lim c Z G d i              (14) which can be further reduced to 1 1 1 ln , if 2 tanh , if ( ) c c Z i Z G                                              (15) which is plotted as dashed lines in the upper panels of Fig.2.
+(15), the disappearance of Imሺ𝐺ሻ below 𝜔ଵ is due to the assumed non-existence of mode density below 𝜔ଵ, thus the absorption must also be zero.
+In actual practice, we can only have a finite number of discretized resonances to approach the causal target given by Eq.
+Hence in this case we define the mode density to be 𝐷ሺ𝜔௜ሻൌ1 ሺ𝜔௜ାଵെ𝜔௜ሻ ⁄ ൌ1/𝛿𝜔௜ and the impedance matching condition in Eq.
+(13), can be modified to fit the discretized model, which writes .
+i i c Z     (16) From Eq.
+(16), we learn that the product of the oscillation strength and mode density should be a constant in order to best attain the broadband impedance matching.
+While the above condition is derived for the target of broadband impedance matching above a cutoff frequency 𝜔ଵ, the present approach can be extended to construct the conditions for attaining arbitrary broadband impedance [23, 24].
+The above shows theoretically that if an absorber, with a given sample thickness and absorption spectrum, deviates from the 𝑅௖ൌ1 condition, then there is potential for improving the absorption without increasing the sample thickness.
+Usually that is difficult for the traditional absorbers since it may involve changing the material properties.
+However, this is precisely the area where metamaterials can help, by tuning the mode density of the resonances and the dissipation coefficient associated with each resonance.
+In what follows, we demonstrate, by using the model of broadband total absorption above a cutoff frequency, how the two parameters—resonance mode density and dissipation coefficient—can be utilized to approach the 𝑅௖ൌ1 condition.
+Subsequently, we show through a survey of the metamaterials in literature how the development of the metamaterial absorbers—from narrow frequency to broadband—has roughly followed the above framework.
+E. Relation between the thickness and the static Green function In order to consider the model of discretized resonances, we first show, as the reference, the consistency of the continuum Fig.
+2 The Green function (in dimensionless form given by 𝜔ଵ𝑍௖𝐺ሺ𝜔ሻ) and the corresponding absorption spectrum 𝐴ሺ𝜔ሻ.
+In the panels, the dashed lines denote the results from continuum resonance model, given by Eq.
+The solid lines correspond to the discretized resonance model, given by Eq.
+The insets are the value of ln ሺ|𝑅|ሻ on the complex frequency plane.
+The blue and orange dots are the zeros and poles, respectively.
+(a) Case 1: the reference case with relatively low mode density and low dissipation factor (𝛿𝜔ൌ0.5𝜔ଵ, 𝛽ൌ 0.2𝜔ଵ); (b) Case 2: low mode density and high dissipation factor (𝛿𝜔ൌ0.5𝜔ଵ, 𝛽ൌ𝜔ଵ); (c) Case 3: high mode density and low dissipation factor (𝛿𝜔ൌ0.1𝜔ଵ, 𝛽ൌ0.2𝜔ଵ).
+Review Manuscript for PHYSICAL REVIEW APPLIED 5 / 18 model used in the previous sections.
+To this end, we build up the relation between the absorber’s thickness 𝑑 and the static Green function, for the purpose of calculating 𝑅௖.
+We have assumed a Neumann boundary condition 𝜕௫𝜙|௫ୀௗൌ0 on the backside of the sample.
+Therefore, according to the impedance transfer formula, the surface impedance of the absorber is   eff eff cot / , s Z iZ d c   (17) where 𝑍ୣ୤୤, 𝑐ୣ୤୤ denote the generalized effective impedance and effective wave speed of the metamaterials, respectively.
+(4), we have   eff eff tan / ( ) , d c G Z     (18) whose static limit allows us to extract the thickness  eff eff lim , d c Z G     (19) where 𝑐ୣ୤୤𝑍ୣ୤୤ൌ𝐵ୣ୤୤ in acoustic case and 𝑐ୣ୤୤𝑍ୣ୤୤ൌ1/𝜇ୣ୤୤ in EM case.
+(19), we compare 𝑑 with 𝑑୫୧୬ , and thereby 𝑅௖ can be obtained.
+F. Evaluation of 𝑹𝒄 for continuum and discretized cases We show analytically that for idealized continuum case with the causal impedance form [see Eq.
+However, for discretized case, which is always the practical case, we numerically demonstrate that the condition 𝑅௖ൌ1 is conditional, depending on the locations of the zeros of In ሺ|𝑅|ሻ on the complex frequency plane.
+(15), we can analytically get the corresponding thickness 1 eff eff eff eff 1 1 ln 2 lim .
+c c Z F d Z c Z c c Z                     (20) The minimal thickness dictated by causal limit can be obtained by inserting Eq.
+(9):     1 1 0 min 2 tanh / ln , tanh / i Fc Fc d d i                  (21) which is exactly the same as that given by Eq.
+Therefore, the continuum model, based on the impedance matching condition [Eq.
+This can serve as a target, with its corresponding absorption plotted as dashed lines in the lower panels of Fig.
+2, that can be approached by the discretized model (solid lines in Fig.
+We show that causality optimality does not necessarily hold in the discretized case.
+(19), we obtain the thickness given by   eff 2 eff / (Acoustics) .
+1/ / (EM) N i i i N i i i B d               (22) Based on Eq.
+(22), we compare 𝑑 with 𝑑୫୧୬, and thereby 𝑅௖ can be numerically obtained.
+For simplicity of demonstration, we assume all the Lorentzian terms in Eq.
+(5) are with the same dissipation factor (𝛽௜ൌ𝛽 ) and the resonances are distributed evenly, which means the mode density is constant, given by 1 ( ) .
+i i D         (23) Now, we can demonstrate with numerical results since analytical forms are not available.
+We selected three cases with different (𝛿𝜔, 𝛽) values (displayed on the top panels of Fig.2), and the oscillation strengths are set accordingly to satisfy the impedance matching condition given by Eq.
+For case 1 (the first column), the mode density is relatively low and the dissipation is also small.
+As a consequence, the Green function deviates from the target with an oscillating manner and the absorption also fluctuates around 0.9.
+In the inset, it is seen that the zeros of In ሺ|𝑅|ሻ are on the upper- frequency plane, indicating the system is not causally optimal.
+In order to improve the absorption and also to approach the causal limit, we propose two feasible routes.
+The first one is to increase the dissipation 𝛽 from 0.2𝜔ଵ to 𝜔ଵ (noted as case 2).
+2(b), we can see that the Green function is now closer to the target idealized model.
+3 The value of the causality ratio, plotted as a function of dimensionless parameters 𝛽 and 𝛿𝜔௖.
+Variation of the two parameters represents two options to achieve causal optimality.
+Review Manuscript for PHYSICAL REVIEW APPLIED 6 / 18 flat at a high level.
+The second route is to increase the mode density by changing 𝛿𝜔 , from 0.5𝜔ଵ to 0.1𝜔ଵ (case 3).
+In this way, the Green function and absorption almost coincide with the targets.
+We can conclude that both routes are feasible for approaching the idealized continuum model and thereby causally optimality [see the insets in Fig.
+3, we scan the 𝑅௖ values by varying ሺ𝛽, 𝛿𝜔ሻ and mark the two routes that we have demonstrated.
+The blue color indicates the region with a low 𝑅௖ close to unity.
+In other words, if we regard the modes as harmonic oscillators, the oscillation strength of each one needs to be fitted with the mode density to create a wide absorption frequency range.
+The second is that the dissipation of the system should also be adapted to the mode density (see the two routes shown in Fig.
+Although our model is simplified compared to the practical cases, the results are of universal significance for the design of broadband absorbers.
+ABSORPTION BY RESONANCE-BASED METAMATERIALS Early metamaterial absorbers relied on a single or a few resonant modes to concentrate energy density, thus attaining excellent but usually narrowband absorption with deep subwavelength thicknesses, which is not typically feasible from the traditional materials.
+Meanwhile, the tunability of the absorption frequency is also a unique feature that has attracted strong interest due to its application value [25].
+However, with the advances in the understanding of the absorption mechanisms, some structures were designed to break the narrowband nature and extend the absorption ability to a wider frequency range.
+A transition from narrowband to broader frequency range absorption was an inevitable step in the evolution of the metamaterial absorbers.
+Microwave absorbers Microwave is the most challenging frequency regime for absorption among diverse EM bands, due to its long wavelength and high penetrability through solids.
+Driven by the need for application related to radars, Dallenbach [26] and Salisbury [27] absorbers were the earliest examples to the best of our knowledge.
+These early microwave absorbers shared similar absorption mechanisms based on the quarter- wavelength resonances, fitted with a lossy layer.
+However, such classical absorbers [28-30] are usually thick in low- frequency absorption because of their requirements on quarter wavelength.
+More recently, the first metamaterial- based absorber was proposed by Landy et al.
+[31], with its thickness only 1/35 of the relevant wavelength [see Fig.
+The split-ring structure was responsible for enhancing the electric couplings while the cut line behind can support magnetic response.
+In this way, they were able to decouple effective permittivity and permeability and individually tune their respective resonances.
+However, such narrowband absorption at a single frequency [31-35] may have only limited applications.
+In order to extend the absorption frequency bands, one can either increase the resonance mode density (denoted route 1), or the loss of the system (denoted route 2), as previously Fig.
+(c) A multilayer absorber with a wide absorption band, facilitated by stacked patch resonators.
+(d) A low-frequency wideband absorber equipped with four resistive metallic rings.
+For (a) and (b), sample schematics are plotted from the top view, i.e., the incident wavevector is perpendicular to the plane of the structure.
+For (c) and (d), the samples are viewed from the side, with incident wavevector in the plane of the illustration.
+[36] proposed concentric ring structures to create a triple-band absorber [see Fig.
+Many similar works followed, with the aim of achieving perfect absorption by using multiple subwavelength resonant structures at discrete resonance frequencies [37-39].
+[40] stacked a 20-layer metal structure to achieve larger mode density, thus fusing the discrete frequency bands into a continuous band [Fig.
+[41] also adopted multilayer metallic strips but used fewer layers to achieve similar broadband effects.
+The absorbers mentioned above were usually made of metallic structures, embedded in dielectric substrates.
+Some other materials were also explored to construct diverse microwave absorbers, such as liquid droplets [42-44], indium tin oxide (ITO) film [45, 46], graphene composites [47, 48], etc.
+Regardless of the specific composition of the materials, the ultimate goal is to support the resonant modes and to adjust the dissipation.
+Sparse metallic structures generally have relatively strong resonant responses and are easy to fabricate with printed circuit board (PCB) technologies.
+However, owing to both the low resistance of the metals as well as the low ohmic loss of the substrate dielectrics, narrowband absorption features were difficult to avoid.
+This problem can be solved by introducing chip resistors to connect the metallic components.
+In principle, the resistance of the resistors can be designed to be any value, with infinity corresponding to the open-circuit, and infinitely small corresponding to the short-circuit.
+By using chip resistors, a large class of works [49-51] achieved considerable success in broadband absorption, without many resonators as shown in Ref.
+designed a single-band perfectly-matched layer [52], and by adding resistively resonant units and optimizing their couplings, the same group extended the perfectly-matched layer effect to wider and also lower bands (from 1.1 to 2 GHz) [53] [see Fig.
+Recently, a design recipe for an ultra-broadband microwave absorber was proposed by Qu et al.
+5(a)] can be supported by an electrical dipole resonator in the form of a single metallic ring [Fig.
+By fine tuning the resistance loaded on the ring, the first-order and second-order magnetic resonances inevitably interact with each other [Fig.
+5(b)], thereby leading to their coalescence into a broad impedance- matching band [Fig.
+5(c)] (using the loaded resistors to manipulate the resonance dispersions is one manipulation approach of dispersion engineering [54]).
+Not surprisingly, the impedance matching condition leads to a -20 dB reflection loss between 3.6-9 GHz [Fig.
+Furthermore, as the absorption frequency band is always inversely proportional to the relevant size of the absorber, hence if the size of the unit cell is scaled to 1/4 (keeping the optimal Fig.
+5 (a-c) Results of dispersion engineering, by tuning the loaded resistance to be 0 Ω, 220 Ω and 440 Ω, respectively.
+(e) The absorption performance with the optimal resistance of 440 Ω, achieved by a single large ring-structure.
+The solid lines are simulation results while the circles are experimental results.
+(g) The absorption of foam absorber (green), integrated hierarchical structure (blue) and hierarchical structure with foam (orange).
+Review Manuscript for PHYSICAL REVIEW APPLIED 8 / 18 resistance unchanged), the absorption band of the smaller ring-structure will be around 4 times higher [see Fig.
+Now, an opportunity to extend the absorption bands arises: the large and small ring-structures can be integrated along the wave incident direction to form a hierarchical structure [Fig.
+4(h)], with its absorption spectra spliced as well [blue line and dots in Fig.
+However, in such a case the diffraction inevitably appears due to the ultra-broadband coverage.
+To mitigate this problem, a conventional foam absorber was adopted to efficiently dissipate the additional diffraction beams [see the final combined structure in Fig.
+4(i) and the reflection loss is plotted as orange line and dots in Fig.
+Therefore, the final operating band (with a minimum of 90% absorption) was from 3 GHz to at least 40 GHz with a causality ratio 𝑅௖ൌ1.05 ሾ14ሿ , which means that the causality optimality was achieved in this work.
+It is worth noting that the traditional material—sponge foam— also has quite good performance [green triangles in Fig.
+This fact reveals that it is not easy for metamaterials to outperform sponge foams in practical applications, but the metamaterial absorbers possess the unique capability of frequency band tunability that is absent in traditional materials, which can be utilized to approach causal optimality in specified target frequency bands.
+In addition to moving toward wider band performance, microwave absorption metamaterials may also need to be lightweight [55], repairable [56], switchable [57], or optically transparent [45, 58] for practical applications.
+Also, how to achieve better oblique incidence performance is a problem worthy of further study.
+The concepts and principles used in microwave absorber can also be extended to higher bands such as terahertz [32, 33, 37, 59-61] , infrared [33, 34, 62, 63] and visible light [64-68].
+B. Acoustic absorbers Tuning the dissipation of the acoustic systems is not as flexible as that of microwave systems, since the viscosity coefficients of air and solid materials are relatively fixed.
+Therefore, the main method for broadband absorption in acoustic metamaterials is to increase the resonance mode density (route 2 in Fig.
+However, in the case of acoustic waves we can always use hard boundaries to decouple different resonant modes; that is usually difficult in microwave absorbers with resonant elements owing to the non-negligible near-field couplings [17]; and we do not have the perfect magnetic boundary conductor (PMC) to confine the electromagnetic field as in the case of the acoustic waves by using the hard boundary.
+Basic elements in airborne acoustic resonators can be Fabry- Pérot [20], Helmholtz [69], and membrane-type resonators [70], etc.
+By regulating the resonance frequency and oscillation strength, one can always achieve impedance- matching condition in principle by designing absorber’s geometry.
+Early prototypes of single-band acoustic metamaterial absorbers date back to the micro-perforated panels (MPPs) investigated by Maa [71], who maximized the absorption bandwidth by optimizing the inner diameter and depth of the perforations.
+Recently, with more well- designed configurations, space-coiling [72-76] and membrane-type structures [77] have proven to support high absorption with thin thickness that is only one or even two orders magnitude of the relevant wavelength.
+[76] represented an acoustic metasurface targeting for 50 Hz sound, with only 13 mm thickness (~𝜆/523), as shown in Fig.
+(a) A single-band low-frequency absorber with high absorption at 50 Hz.
+The inset shows the fabricated integrated sample while on the right side, one unit cell for a single resonator is displayed.
+(c) A multilayer absorber with wider absorption band, enabled by stacked Helmholtz resonators.
+They took advantage of multi-coiled channels as an additional degree of freedom to achieve the low- frequency absorption.
+[77] utilized hybrid resonances to create a triple-band membrane-type absorber [see Fig.
+They further demonstrated that the unusual large amplitude of membrane’s vibration can be harnessed to effectively generate electrical energy with an efficiency of 23%.
+[78] constructed a stacked Helmholtz resonators (HRs) with different sized cavities [see Fig.
+The dimensions of HRs were optimized by using the algorithm of sequential quadratic programming (SQP) to realize high absorption from almost 300 Hz to 1000 Hz.
+Many other works [79-83] also demonstrated both theoretically and experimentally that broadband behavior can be guaranteed as long as more resonant states are involved in building the absorber.
+Interestingly, under the action of natural selection, moths have also evolved micro-feathers of different sizes (as multiple resonators) on their wings to broadbandly absorb the ultrasonic detection signal from its natural enemy bats [84].
+[20, 85] systematically developed a design scheme for the Fabry-Pérot resonances that can analytically predict the required resonance distribution for broadband impedance matching, shown in Fig.
+The horizontal axis denotes the order of the resonators normalized by the total number 𝑁 while the vertical axis is the logarithm of first- order Fabry-Pérot resonance frequencies, normalized by the lowest 𝜔ଵൌ2𝜋ൈ343 Hz .
+Grey line represents the ideal resonance distribution for continuum resonances (𝑁→∞).
+But when it comes to the practical sample, only a finite number of resonators can be designed (𝑁ൌ16) [see the red dots in Fig.
+Since each Fabry-Pérot resonator can generate an infinite series of resonant states, absorption at high frequencies is usually easy to attain.
+It was reported that the sample thickness (10.86 cm) is slightly larger than the causal minimal thickness (10.36 cm), thus 𝑅௖ൌ1.048.
+The same scheme can also be used to customize the absorption spectrum.
+As an example, by focusing on the absorption within the band of 350-550 Hz and 1200 Hz onwards, the resonance mode distribution can be updated by using the same algorithm for the targeted absorption bands.
+The resulting absorption and resonant modes are concentrated around the desired bands [see Fig.
+The related sample thickness is 9.33 cm, also close to the causal optimality.
+This customizable strategy is especially useful for the noise source whose intensity distribution is mainly concentrated in certain bands.
+By using metamaterial absorbers, the space resources can be fully utilized to support the desired resonances.
+It is worth noting that recently more metamaterials absorbers have used alternative approaches, such as genetic algorithm [86], particle swarm optimization [87] and graph theory modelling [88] etc., to reach causal optimality using distinct structures.
+We note that there is a class of acoustic absorbers [89-92] that operates in applications that require ventilation, i.e., where the rigid backing is replaced by impedance matching boundary.
+By enhancing the oscillation strength of the resonances (stronger than that required by impedance matching), acoustic absorbers can be turned into sound insulating liners Fig.
+7 (a) A scheme for arranging the Fabry–Pérot resonance frequencies (red dots), for broadband impedance matching.
+The arrows indicate the distribution of the resonances in linear scale (only first-order resonances are plotted here).
+(c) A schematic of the sample, which was made of 16 air tubes, folded to be a compact structure.
+On the top, a 3mm-thick foam was placed to dissipate evanescent waves.
+The resonances and absorption were concentrated around 450 Hz and beyond 1100 Hz.
+Review Manuscript for PHYSICAL REVIEW APPLIED 10 / 18 [24, 93-98] for targeted frequency band.
+It should be noticed that the design concepts underlying the resonance-based metamaterials have already begun to diffuse to other systems, such as underwater acoustic absorbers [99-101] and elastic wave absorbers [102, 103], etc., holding broad applications potential.
+METASTRUCTURES BEYOND THE CAUSAL LIMIT The causality principle is perfectly general; it must hold regardless of its applications target.
+(9) involves assumptions other than the causality principle, e.g., Neumann boundary condition (𝜕௫𝜙|௫ୀௗൌ0) on the backside of the sample, plus linearity of the sample response, passivity, and time-invariance etc.
+(9) is also noted to contain the static material properties 𝜇ୣ୤୤ or 𝐵ୣ୤୤.
+By either modifying the auxiliary assumption(s) or using materials with large static 𝜇ୣ୤୤ or 1/𝐵ୣ୤୤ values, it is entirely possible to respectively either mitigate or circumvent the stringent constraint imposed by the causal limit.
+In what follows, we describe some meta-structures that used different methods to achieve this goal.
+A. Mitigation approach One can lower the factor 𝐹 in Eq.
+(9) so as to provide more absorption capacity with the same limited thickness resources, or to shrink the sample thickness without affecting the absorption spectrum.
+Usually, 𝐹 is slightly greater or equal to unity for most of the common EM and airborne acoustic metamaterials with high porosity (defined to be the reciprocal of 𝐹).
+In order to go beyond the original causal limit with 𝐹≅1, we should reduce the factor 𝐹 by introducing materials with large 𝜇ୣ୤୤ or small 𝐵ୣ୤୤.
+In EM system, this can be done by using magnetic materials [104, 105], whose static permeability 𝜇ୣ୤୤ is larger than that of air/vacuum 𝜇଴.
+However, since the large static magnetic permeability usually approaches one at microwave frequencies, simply using such materials can only make 𝑅௖≫1 .
+Hence it is important that the large magnetic permeability values can persist to microwave frequencies.
+In the absence of such materials, one can use the large relaxational response at microwave frequencies for some magnetic materials to realize a smaller 𝐹 [106, 107] and thus good low-frequency absorption as well.
+We note that although the purely metallic structures can generate magnetic responses [108-110], at the static limit (𝜔→0 ), the response is still non-magnetic.
+For acoustic system, a small 𝐹 requires that the static bulk modulus 𝐵ୣ୤୤ should be smaller than that of the incident medium 𝐵଴ .
+[101] that an ultrathin but broadband underwater absorber was tailored to create a small 𝐵ୣ୤୤ by using soft composite with high mass density.
+But whether the same idea can be used to design thinner absorbers in airborne acoustics remains an open question.
+It should be noted that the mitigation approach is still governed by the causal limit, i.e., Eq.
+B. Circumvention approach Circumvention of the causal constraint means to violate some of the auxiliary assumptions used in the derivation of Eq.
+Coherent perfect absorption Perhaps the best-known example is the coherent perfect absorbers (CPAs) [111].
+In these devices, the amplitude, phase and frequency of the incident wave need to be accurately known a-priori to launch a coherent anti- symmetrical backward wave to interference with it and finally the energy of both forward and backward waves is totally dissipated within an ultrathin lossy layer.
+CPA was first discovered in the optical regime [112], and only later in the microwave regime [113].
+The same concept was also simultaneously extended to acoustic systems [114-116].
+Adding active components Another way is to introduce active components that can achieve desired material properties with more degrees of freedom [117-119].
+In particular, non-Foster elements [120- 122] can be incorporated into the original passive EM structures to achieve better low-frequency absorption performance.
+[120], measured results showed that the proposed microwave absorber achieved at least -10 dB reflection loss from 150 to 900 MHz with only 3 cm thickness.
+The adopted active non-Foster elements, based on negative impedance circuits (NICs), can create the response not available from the passive systems, which were also used to break the original performance limitation in not only wave absorption but also radiation [123, 124], cloaking [125], etc.
+But again, we note that the prerequisite information (i.e., amplitude) from the incident wave need to be known for setting the optimal power of the active components [120].
+In addition, non-Foster elements should be carefully designed to avoid system instabilities.
+Although absorbers with active components have much better low-frequency performance, the price to pay is more sophisticated design and possibly higher production cost.
+In recent years, with the deepening of the understanding of non-Hermitian systems [126], perfect absorption at the exceptional points has also attracted more attention due to Review Manuscript for PHYSICAL REVIEW APPLIED 11 / 18 the anomalous broadened absorption peaks [127], which has been confirmed by recent experiments [128, 129].
+Temporal switching The third method is to violate the time-invariance assumption, since the causal limit is derived by Fourier transform to the frequency domain (implying the assumption of time-independent steady states).
+[130] designed a spatiotemporally modulated device to realize non-reciprocity effects and found that the absorption can be much higher than the emission.
+[131] proposed a temporal switching transmission-line between a source (𝑍ௌ ) and load (𝑍௅ ).
+In a time-invariant system, the transmission efficiency is limited, especially when 𝑍ௌ≫𝑍௅ or 𝑍ௌ≪𝑍௅ .
+However, it was found that if the incident medium’s material properties can be switched to another state at the proper time, the efficiency can be even higher under the high-contrast case.
+In addition, the same group investigated the particular case in Ref.
+[132] when the load was replaced by perfect electric conductor (PEC) boundary, and the abrupt switching was improved by gradual switching.
+The results showed that the absorption can be larger than what the causal limit allows.
+[133] developed a temporal switching absorber as well; its absorption spectrum can be customized according to practical need.
+Altering the boundary condition The fourth method is to alter the boundary condition on the backside of the absorber from Neumann to Dirichlet boundary condition.
+The latter represents the perfect magnetic conductor (PMC) boundary condition for the EM case, and the soft boundary condition in the acoustic case.
+[134] detailed a new route for solving the age-old problem of low-frequency sound absorption.
+They used the end of an open tube to mimick the acoustic soft boundary, i.e., 𝑝|௫ୀௗ≅0, and placed stacked metallic meshes [Fig.
+8(b)] in front of it to dissipate 99.99% of the incident energy at 50 Hz, and the sample thickness was optimized to be only 0.5 cm, which is only 7/10000 of the wavelength.
+The absorption was kept at a high level, beyond 90% from 50 Hz to 500 Hz [the green line in Fig.
+It was shown that the same absorption using absorber backed by the hard boundary will need at least 𝑑୫୧୬≅80 cm (an underestimated value since they only measured down to 50 Hz due to experiment limitation).
+In this experiment, the impedance at the open tube end will deviate from the perfect soft one with increasing of frequency due to the scattering caused by lateral modes [see inset in Fig.
+But in the measured range (from 50 Hz to 500 Hz), the transmitted energy was less than 5%, which is negligible, especially when the frequency is low.
+Therefore, ASBA has un- paralleled performance in the low frequency limit, complementing the hard boundary condition that has advantages at high frequencies.
+The mechanism of ASBA is very similar to CPA, relying on a lossy layer with the proper thickness to achieve impedance-matching condition.
+However, as the soft boundary serves as an anti-symmetrical mirror for the incident wave field, it does not need the information from the incident wave.
+[134], it was further demonstrated that soft boundary can lower the impedance-matching frequency of the Fig.
+8 A meta-structure beyond the causal limit by altering the backside boundary condition, from hard to soft boundary.
+The extinction is defined by 1 െ|𝑅|ଶ, while the absorption 𝐴ൌ1 െ|𝑅|ଶെ|𝑇|ଶ.
+The inset denotes the real part of reflection for an open tube without the sample.
+(b) A photo image of the metallic mesh used in (a).
+(d) A photo image of the fabricated sample with side openings to create as a partially soft boundary condition.
+Review Manuscript for PHYSICAL REVIEW APPLIED 12 / 18 membrane-type absorber to below its resonance frequency, in contrast to the hard boundary case [77], whose impedance matching frequency should be higher than resonance frequency.
+To demonstrate this effect, four membrane resonators backed by a 2 cm-thick cavity with sidewall holes linked to open space were shown to display broadband low- frequency absorption (averaged value: 94%) from 80 Hz to 110 Hz [see Fig.
+The sidewall holes were crucial for creating the boundary condition that can be characterized as “partially soft boundaries” [see Fig.
+The causal limit in this case predicts a minimum thickness of at least 15.1 cm, much larger than the sample thickness.
+V. CONCLUDING REMARKS In view of the rapid development of metamaterial absorbers, either under the causal framework or beyond, we conclude that at the laboratory stage, high absorption performance in most of the targeted frequency bands can now be realized.
+However, in the transition from scientific discoveries to large-scale applications, factors such as the manufacturing cost need to be considered.
+As many metamaterials are evolving towards evermore complex geometries [135], mass production cost is becoming an important consideration.
+We should note that 3D printing technology (mostly used in acoustic metamaterials) is still not a low-cost approach for mass production and it will face some limitations especially when multiple materials are involved.
+Also, when the geometric dimensions are small, accuracy can become a knotty problem.
+Developing a variety of low- cost manufacturing processes, customized for different types of metamaterials, may alleviate the cost problem of large- scale manufacturing in the future [136, 137], e.g., the printed circuit board (PCB) technology may be a promising cheap approach for fabricating EM metamaterials.
+Meanwhile, causal limit can also serve as a useful evaluation tool in applications.
+On the one hand, with the assistance of causal limit engineers can predict whether the given limited space is enough for targeted absorption performance if we use passive absorbers.
+Or, if the budget and practical situations allow, meta-structures beyond causal limit can be considered.
+On the other hand, causality ratio 𝑅௖ can be used to assess the performances of different absorbers, serving as one of the industry standards.
+Metamaterial absorbers are envisioned to develop towards higher degree of performance customization in the future, with diverse structures that can fit into thin and compact volumes, crossing different wave systems.
+Machine learning and various optimization algorithms [138, 139] can assist in building the structure-performance networks for inverse design of the absorbers.
+The breakthrough in low-cost production technology will inevitably further accelerate the transition from laboratory samples to industrial products.
+ACKNOWLEDGEMENTS P. S. acknowledges the support of A-HKUST601/18, Research Impact Fund R6015-18, and AoE/P-02/12 for this work.
+Wang, Porous carbon materials for microwave absorption, Materials Advances, 1 (2020) 2631-2645.
+[2] J. Allard, N. Atalla, Propagation of sound in porous media: modelling sound absorbing materials 2e, John Wiley & Sons, 2009.
+[3] Y. Ra’Di, C. Simovski, S. Tretyakov, Thin perfect absorbers for electromagnetic waves: theory, design, and realizations, Physical Review Applied, 3 (2015) 037001.
+[4] G. Ma, P. Sheng, Acoustic metamaterials: From local resonances to broad horizons, Science advances, 2 (2016) e1501595.
+[5] B. Assouar, B. Liang, Y. Wu, Y. Li, J.-C. Cheng, Y. Jing, Acoustic metasurfaces, Nature Reviews Materials, 3 (2018) 460-472.
+[6] S.A. Cummer, J. Christensen, A. Alù, Controlling sound with acoustic metamaterials, Nature Reviews Materials, 1 (2016) 1-13.
+He, Y. Jin, F. Ding, L. Yang, Y. Ye, S. Zhong, Y. Lin, S. He, Plasmonic and metamaterial structures as electromagnetic absorbers, Laser & Photonics Reviews, 8 (2014) 495-520.
+[8] Y. Wu, M. Yang, P. Sheng, Perspective: Acoustic metamaterials in transition, Journal of Applied Physics, 123 (2018) 090901.
+[9] J. Li, X. Wen, P. Sheng, Acoustic metamaterials, Journal of Applied Physics, 129 (2021) 171103.
+[10] J. Mei, G. Ma, M. Yang, Z. Yang, W. Wen, P. Sheng, Dark acoustic metamaterials as super absorbers for low-frequency sound, Nature communications, 3 (2012) 1-7.
+Rozanov, Ultimate thickness to bandwidth ratio of radar absorbers, IEEE Transactions on Antennas and Propagation, 48 (2000) 1230-1234.
+[12] O. Acher, J. Bernard, P. Maréchal, A. Bardaine, F. Levassort, Fundamental constraints on the performance of broadband ultrasonic matching structures and absorbers, The Review Manuscript for PHYSICAL REVIEW APPLIED 13 / 18 Journal of the Acoustical Society of America, 125 (2009) 1995- 2005.
+[13] M. Yang, P. Sheng, Sound absorption structures: From porous media to acoustic metamaterials, Annual Review of Materials Research, 47 (2017) 83-114.
+[14] S. Qu, Y. Hou, P. Sheng, Conceptual-based design of an ultrabroadband microwave metamaterial absorber, Proceedings of the National Academy of Sciences, 118 (2021).
+[15] M. Yang, G. Ma, Y. Wu, Z. Yang, P. Sheng, Homogenization scheme for acoustic metamaterials, Physical Review B, 89 (2014) 064309.
+[16] P. Sheng, Introduction to wave scattering, localization and mesoscopic phenomena, Springer Science & Business Media, 2006.
+[17] T. Liu, S. Ma, B. Yang, S. Xiao, L. Zhou, Effective- medium theory for multilayer metamaterials: Role of near-field corrections, Physical Review B, 102 (2020) 174208.
+Dirdal, J. Skaar, Superpositions of Lorentzians as the class of causal functions, Physical Review A, 88 (2013) 033834.
+[20] M. Yang, S. Chen, C. Fu, P. Sheng, Optimal sound- absorbing structures, Materials Horizons, 4 (2017) 673-680.
+[21] V. Romero-García, N. Jimenez, G. Theocharis, V. Achilleos, A. Merkel, O. Richoux, V. Tournat, J.-P. Groby, V. Pagneux, Design of acoustic metamaterials made of Helmholtz resonators for perfect absorption by using the complex frequency plane, Comptes Rendus.
+[22] M. Stone, P. Goldbart, Mathematics for physics: a guided tour for graduate students, Cambridge University Press, 2009.
+[23] S. Qu, P. Sheng, Minimizing Indoor Sound Energy with Tunable Metamaterial Surfaces, Physical Review Applied, 14 (2020) 034060.
+[24] M. Xie, M. Yang, S. Xiao, Y. Xu, S. Chen, Acoustic Metal, arXiv preprint arXiv:2010.02813, (2020).
+Kim, Broadband and tunable MMPA, in: Metamaterials for Perfect Absorption, Springer, 2016, pp.
+[26] W. Dallenbach, W. Kleinsteuber, Reflection and absorption of decimeter-waves by plane dielectric layers, Hochfreq.
+[27] W.W. Salisbury, Absorbent body for electromagnetic waves, in, Google Patents, 1952.
+Munk, Frequency selective surfaces: theory and design, John Wiley & Sons, 2005.
+[29] A. Serdyukov, I. Semchenko, S. Tretyakov, A. Sihvola, Electromagnetics of bi-anisotropic materials: Theory and applications, (2001).
+McCormack, Reflection properties of the Salisbury screen, IEEE transactions on antennas and propagation, 36 (1988) 1443-1454.
+Taylor, Antireflection coating using metamaterials and identification of its mechanism, Physical Review Letters, 105 (2010) 073901.
+Padilla, Infrared spatial and frequency selective metamaterial with near-unity absorbance, Physical Review Letters, 104 (2010) 207403.
+Padilla, Taming the blackbody with infrared metamaterials as selective thermal emitters, Physical Review Letters, 107 (2011) 045901.
+Soukoulis, Wide-angle and polarization-independent chiral metamaterial absorber, Physical Review B, 80 (2009) 033108.
+Jiang, H. Li, Polarization-independent wide-angle triple-band metamaterial absorber, Optics express, 19 (2011) 9401-9407.
+[37] X. Shen, Y. Yang, Y. Zang, J. Gu, J. Han, W. Zhang, T. Jun Cui, Triple-band terahertz metamaterial absorber: Design, experiment, and physical interpretation, Applied Physics Letters, 101 (2012) 154102.
+Chen, Y. Lee, Multi-band metamaterial absorber based on the arrangement of donut-type resonators, Optics Express, 21 (2013) 9691-9702.
+[39] Y. Cui, J. Xu, K. Hung Fung, Y. Jin, A. Kumar, S. He, N.X.
+Fang, A thin film broadband absorber based on multi-sized nanoantennas, Applied Physics Letters, 99 (2011) 253101.
+[40] F. Ding, Y. Cui, X. Ge, Y. Jin, S. He, Ultra-broadband microwave metamaterial absorber, Applied Physics Letters, 100 (2012) 103506. Review Manuscript for PHYSICAL REVIEW APPLIED 14 / 18 [41] H. Xiong, J.-S. Hong, C.-M. Luo, L.-L. Zhong, An ultrathin and broadband metamaterial absorber using multi- layer structures, Journal of Applied Physics, 114 (2013) 064109.
+He, X. Zhang, S. Liu, L. Tang, Y. Deng, Microwave absorption performance of methylimidazolium ionic liquids: towards novel ultra- wideband metamaterial absorbers, RSC advances, 7 (2017) 41980-41988.
+[43] Z. Shen, X. Huang, H. Yang, T. Xiang, C. Wang, Z. Yu, J. Wu, An ultra-wideband, polarization insensitive, and wide incident angle absorber based on an irregular metamaterial structure with layers of water, Journal of Applied Physics, 123 (2018) 225106.
+He, S. Liu, X. Zhang, Y. Deng, Ultrabroadband metamaterial absorbers based on ionic liquids, Applied Physics A, 125 (2019) 149.
+[45] J. Zhao, C. Zhang, Q. Cheng, J. Yang, T.J. Cui, An optically transparent metasurface for broadband microwave antireflection, Applied Physics Letters, 112 (2018) 073504.
+Ji, Q. Zhang, C.-W. Zhang, High-performance and ultra-broadband metamaterial absorber based on mixed absorption mechanisms, IEEE Access, 7 (2019) 57259-57266.
+Zhang, Z.-L. Hou, S. Bi, Q.-L. Zhao, Multifunctional broadband microwave absorption of flexible graphene composites, Carbon, 141 (2019) 608-617.
+[48] Y. Huang, W.-L. Song, C. Wang, Y. Xu, W. Wei, M. Chen, L. Tang, D. Fang, Multi-scale design of electromagnetic composite metamaterials for broadband microwave absorption, Composites Science and Technology, 162 (2018) 206-214.
+[49] Y. Shang, Z. Shen, S. Xiao, On the design of single-layer circuit analog absorber using double-square-loop array, IEEE Transactions on Antennas and Propagation, 61 (2013) 6022- 6029.
+[50] J. Zhao, Y. Cheng, Ultrabroadband microwave metamaterial absorber based on electric SRR loaded with lumped resistors, Journal of Electronic Materials, 45 (2016) 5033-5039.
+[51] M. Zhang, B. Zhang, X. Liu, S. Sun, C. Jin, Design of wideband absorber based on dual-resistor-loaded metallic strips, International Journal of Antennas and Propagation, 2020 (2020).
+[52] D. Ye, Z. Wang, Z. Wang, K. Xu, B. Zhang, J. Huangfu, C. Li, L. Ran, Towards experimental perfectly-matched layers with ultra-thin metamaterial surfaces, IEEE Transactions on Antennas and Propagation, 60 (2012) 5164-5172.
+[53] D. Ye, Z. Wang, K. Xu, H. Li, J. Huangfu, Z. Wang, L. Ran, Ultrawideband dispersion control of a metamaterial surface for perfectly-matched-layer-like absorption, Physical Review Letters, 111 (2013) 187402.
+[54] X. Li, M. Pu, X. Ma, Y. Guo, P. Gao, X. Luo, Dispersion engineering in metamaterials and metasurfaces, Journal of Physics D: Applied Physics, 51 (2018) 054002.
+[55] Y. Shen, Z. Pei, Y. Pang, J. Wang, A. Zhang, S. Qu, An extremely wideband and lightweight metamaterial absorber, Journal of Applied Physics, 117 (2015) 224503.
+[56] W.-L. Song, Z. Zhou, L.-C. Wang, X.-D. Cheng, M. Chen, R. He, H. Chen, Y. Yang, D. Fang, Constructing repairable meta-structures of ultra-broad-band electromagnetic absorption from three-dimensional printed patterned shells, ACS Applied Materials & Interfaces, 9 (2017) 43179-43187.
+[57] W. Xu, S. Sonkusale, Microwave diode switchable metamaterial reflector/absorber, Applied Physics Letters, 103 (2013) 031902.
+[58] Q. Zhou, X. Yin, F. Ye, R. Mo, Z. Tang, X.
+Fan, L. Cheng, L. Zhang, Optically transparent and flexible broadband microwave metamaterial absorber with sandwich structure, Applied Physics A, 125 (2019) 131.
+Padilla, A metamaterial absorber for the terahertz regime: design, fabrication and characterization, Optics Express, 16 (2008) 7181-7188.
+Wen, H.-W. Zhang, Y.-S. Xie, Q.-H. Yang, Y.-L. Liu, Dual band terahertz metamaterial absorber: Design, fabrication, and characterization, Applied Physics Letters, 95 (2009) 241111.
+[61] Z. Shen, S. Li, Y. Xu, W. Yin, L. Zhang, X. Chen, Three- dimensional printed ultrabroadband terahertz metamaterial absorbers, Physical Review Applied, 16 (2021) 014066.
+[62] G. Dayal, S.A. Ramakrishna, Design of highly absorbing metamaterials for infrared frequencies, Optics Express, 20 (2012) 17503-17508.
+Sirbuly, Z. Liu, Near-perfect broadband absorption from hyperbolic metamaterial nanoparticles, Proceedings of the National Academy of Sciences, 114 (2017) 1264-1268. Review Manuscript for PHYSICAL REVIEW APPLIED 15 / 18 [64] K. Aydin, V.E.
+Atwater, Broadband polarization-independent resonant light absorption using ultrathin plasmonic super absorbers, Nature Communications, 2 (2011) 1-7.
+[65] Y. Huang, L. Liu, M. Pu, X. Li, X. Ma, X. Luo, A refractory metamaterial absorber for ultra-broadband, omnidirectional and polarization-independent absorption in the UV-NIR spectrum, Nanoscale, 10 (2018) 8298-8303.
+[66] H. Fan, J. Li, Y. Lai, J. Luo, Optical Brewster metasurfaces exhibiting ultrabroadband reflectionless absorption and extreme angular asymmetry, Physical Review Applied, 16 (2021) 044064.
+Raman, M. Abou Anoma, L. Zhu, E. Rephaeli, S. Fan, Passive radiative cooling below ambient air temperature under direct sunlight, Nature, 515 (2014) 540-544.
+[68] Z. Yu, A. Raman, S. Fan, Fundamental limit of nanophotonic light trapping in solar cells, Proceedings of the National Academy of Sciences, 107 (2010) 17491-17496.
+[69] N. Fang, D. Xi, J. Xu, M. Ambati, W. Srituravanich, C. Sun, X. Zhang, Ultrasonic metamaterials with negative modulus, Nature materials, 5 (2006) 452-456.
+[70] Z. Yang, J. Mei, M. Yang, N. Chan, P. Sheng, Membrane- type acoustic metamaterial with negative dynamic mass, Physical review letters, 101 (2008) 204301.
+Maa, Potential of microperforated panel absorber, the Journal of the Acoustical Society of America, 104 (1998) 2861-2866.
+Assouar, Acoustic metasurface-based perfect absorber with deep subwavelength thickness, Applied Physics Letters, 108 (2016) 063502.
+[73] X. Cai, Q. Guo, G. Hu, J. Yang, Ultrathin low-frequency sound absorbing panels based on coplanar spiral tubes or coplanar Helmholtz resonators, Applied Physics Letters, 105 (2014) 121901.
+[74] H. Long, Y. Cheng, J. Tao, X. Liu, Perfect absorption of low-frequency sound waves by critically coupled subwavelength resonant system, Applied Physics Letters, 110 (2017) 023502.
+[75] N. Jiménez, W. Huang, V. Romero-García, V. Pagneux, J.- P. Groby, Ultra-thin metamaterial for perfect and quasi- omnidirectional sound absorption, Applied Physics Letters, 109 (2016) 121902.
+Fan, L. Cao, Y. Li, B. Assouar, Extreme low-frequency ultrathin acoustic absorbing metasurface, Applied Physics Letters, 115 (2019) 173506.
+[77] G. Ma, M. Yang, S. Xiao, Z. Yang, P. Sheng, Acoustic metasurface with hybrid resonances, Nature Materials, 13 (2014) 873-878.
+[78] N. Jiménez, V. Romero-García, V. Pagneux, J.-P. Groby, Rainbow-trapping absorbers: Broadband, perfect and asymmetric sound absorption by subwavelength panels for transmission problems, Scientific reports, 7 (2017) 1-12.
+Zou, L.-l. Yin, J.-c. Cheng, Ultra-broadband absorption by acoustic metamaterials, Applied Physics Letters, 105 (2014) 243505.
+Popa, S.A. Cummer, A sound absorbing metasurface with coupled resonators, Applied Physics Letters, 109 (2016) 091908.
+[81] V. Romero-García, G. Theocharis, O. Richoux, V. Pagneux, Use of complex frequency plane to design broadband and sub- wavelength absorbers, The Journal of the Acoustical Society of America, 139 (2016) 3395-3403.
+[82] H. Long, C. Shao, C. Liu, Y. Cheng, X. Liu, Broadband near-perfect absorption of low-frequency sound by subwavelength metasurface, Applied Physics Letters, 115 (2019) 103503.
+[83] Y. Zhu, A. Merkel, K. Donda, S. Fan, L. Cao, B. Assouar, Nonlocal acoustic metasurface for ultrabroadband sound absorption, Physical Review B, 103 (2021) 064102.
+Holderied, Moth wings are acoustic metamaterials, Proceedings of the National Academy of Sciences, 117 (2020) 31134-31141.
+[85] M. Yang, P. Sheng, An integration strategy for acoustic metamaterials to achieve absorption by design, Applied Sciences, 8 (2018) 1247.
+[86] Z. Zhou, S. Huang, D. Li, J. Zhu, Y. Li, Broadband impedance modulation via non-local acoustic metamaterials, National Science Review, (2021).
+[87] T. Bravo, C. Maury, Causally-guided acoustic optimization of rigidly-backed micro-perforated partitions: Case studies and experiments, Journal of Sound and Vibration, 523 (2022) 116735.
+Bennett, A graph-theory approach to optimisation of an acoustic absorber targeting a specific noise spectrum that approaches the causal optimum minimum Review Manuscript for PHYSICAL REVIEW APPLIED 16 / 18 depth, Journal of Sound and Vibration, 505 (2021) 116135.
+[89] M. Yang, C. Meng, C. Fu, Y. Li, Z. Yang, P. Sheng, Subwavelength total acoustic absorption with degenerate resonators, Applied Physics Letters, 107 (2015) 104104.
+[90] V. Romero-García, N. Jiménez, J.-P. Groby, A. Merkel, V. Tournat, G. Theocharis, O. Richoux, V. Pagneux, Perfect absorption in mirror-symmetric acoustic metascreens, Physical Review Applied, 14 (2020) 054055.
+Roberts, J. Tian, C. Hu, Y. Huang, S. Wang, Z. Yang, W. Wen, High-efficiency ventilated metamaterial absorber at low frequency, Applied Physics Letters, 112 (2018) 103505.
+[92] T. Lee, T. Nomura, E.M. Dede, H. Iizuka, Ultrasparse acoustic absorbers enabling fluid flow and visible-light controls, Physical Review Applied, 11 (2019) 024022.
+[93] Y. Cheng, C. Zhou, B. Yuan, D. Wu, Q. Wei, X. Liu, Ultra- sparse metasurface for high reflection of low-frequency sound based on artificial Mie resonances, Nature materials, 14 (2015) 1013-1019.
+[94] C. Liu, J. Shi, W. Zhao, X. Zhou, C. Ma, R. Peng, M. Wang, Z.H.
+Hang, X. Liu, J. Christensen, Three-dimensional soundproof acoustic metacage, Physical Review Letters, 127 (2021) 084301.
+[95] H.-l. Zhang, Y.-f. Zhu, B. Liang, J. Yang, J. Yang, J.-c. Cheng, Omnidirectional ventilated acoustic barrier, Applied Physics Letters, 111 (2017) 203502.
+[96] X. Su, D. Banerjee, Extraordinary sound isolation using an ultrasparse array of degenerate anisotropic scatterers, Physical Review Applied, 13 (2020) 064047.
+[97] M. Sun, X. Fang, D. Mao, X. Wang, Y. Li, Broadband acoustic ventilation barriers, Physical Review Applied, 13 (2020) 044028.
+Fan, S.-D. Zhao, A.-L. Chen, Y.-F. Wang, B. Assouar, Y.-S. Wang, Tunable broadband reflective acoustic metasurface, Physical Review Applied, 11 (2019) 044038.
+Chen, X. Hao, Y. Cheng, A review of underwater acoustic metamaterials, Chinese Science Bulletin, 65 (2020) 1396-1410.
+[100] M. Duan, C. Yu, F. Xin, T.J. Lu, Tunable underwater acoustic metamaterials via quasi-Helmholtz resonance: From low-frequency to ultra-broadband, Applied Physics Letters, 118 (2021) 071904.
+[101] S. Qu, N. Gao, A. Tinel, B. Morvan, V. Romero-García, J.-P. Groby, P. Sheng, Underwater metamaterial absorber with impedance-matched composite, arXiv preprint arXiv:2111.02075, (2021).
+Fan, Y. Zhu, Z. Chen, Y. Li, B. Assouar, Flexural wave absorption by lossy gradient elastic metasurface, Journal of the Mechanics and Physics of Solids, 143 (2020) 104052.
+[103] X. Li, Y. Chen, R. Zhu, G. Huang, An active meta-layer for optimal flexural wave absorption and cloaking, Mechanical Systems and Signal Processing, 149 (2021) 107324.
+Sebastian, S. Raman, Applications of microwave materials: a review, Journal of Electronic Materials, 48 (2019) 2601-2634.
+[105] J. Ning, S. Dong, X. Luo, K. Chen, J. Zhao, T. Jiang, Y. Feng, Ultra-broadband microwave absorption by ultra-thin metamaterial with stepped structure induced multi-resonances, Results in Physics, 18 (2020) 103320.
+Kong, L. Wang, G.-C. Han, Electrodeposition of granular FeCoNi films with large permeability for microwave applications, Journal of Materials Chemistry, 21 (2011) 16042- 16048.
+[107] Y. Zhao, L. Liu, K. Jiang, M. Fan, C. Jin, J. Han, W. Wu, G. Tong, Distinctly enhanced permeability and excellent microwave absorption of expanded graphite/Fe 3 O 4 nanoring composites, RSC advances, 7 (2017) 11561-11567.
+Smith, Metamaterial Electromagnetic Cloak at Microwave Frequencies, Science, 314 (2006) 977-980.
+Yen, W. Padilla, N. Fang, D. Vier, D. Smith, J. Pendry, D. Basov, X. Zhang, Terahertz magnetic response from artificial materials, Science, 303 (2004) 1494-1496.
+Robbins, W. Stewart, Magnetism from conductors and enhanced nonlinear phenomena, IEEE Transactions on Microwave Theory and Techniques, 47 (1999) 2075-2084.
+Baranov, A. Krasnok, T. Shegai, A. Alù, Y. Chong, Coherent perfect absorbers: linear control of light with light, Nature Reviews Materials, 2 (2017) 1-14.
+[112] Y. Chong, L. Ge, H. Cao, A.D. Stone, Coherent perfect absorbers: time-reversed lasers, Physical review letters, 105 (2010) 053901.
+Li, J. Li, H. Chen, Experimental Review Manuscript for PHYSICAL REVIEW APPLIED 17 / 18 demonstration of a coherent perfect absorber with PT phase transition, Physical review letters, 112 (2014) 143903.
+Hang, Y. Lai, Acoustic coherent perfect absorbers, New Journal of Physics, 16 (2014) 033026.
+Hang, B. Hou, J. Li, P. Sheng, Y. Lai, Theoretical requirements for broadband perfect absorption of acoustic waves by ultra-thin elastic meta-films, Scientific Reports, 5 (2015) 1-9.
+[116] P. Wei, C. Croënne, S. Tak Chu, J. Li, Symmetrical and anti-symmetrical coherent perfect absorption for acoustic waves, Applied Physics Letters, 104 (2014) 121902.
+[117] C. Cho, X. Wen, N. Park, J. Li, Digitally virtualized atoms for acoustic metamaterials, Nature communications, 11 (2020) 1-8.
+Popa, L. Zigoneanu, S.A. Cummer, Tunable active acoustic metamaterials, Physical Review B, 88 (2013) 024303.
+[119] F. Zangeneh-Nejad, R. Fleury, Active times for acoustic metamaterials, Reviews in Physics, 4 (2019) 100031.
+[120] J. Mou, Z. Shen, Design and experimental demonstration of non-Foster active absorber, IEEE Transactions on Antennas and Propagation, 65 (2016) 696-704.
+[121] Z. Cheng, S. Xiao, Y. Zhixin, Z. Jiang, Y. Li, On the Design of Ultra-low Profile Broadband Absorber Based on Non-Foster Circuit, IEEE Antennas and Wireless Propagation Letters, (2021).
+Nagarkoti, Y. Hao, T.J. Cui, An active wideband and wide-angle electromagnetic absorber at microwave frequencies, IEEE Antennas and Wireless Propagation Letters, 15 (2016) 1913- 1916.
+[123] C. Rasmussen, A. Alù, Non-Foster acoustic radiation from an active piezoelectric transducer, Proceedings of the National Academy of Sciences, 118 (2021).
+Jacob, Non-Foster circuits for high performance antennas: advantages and practical limitations, University of California, San Diego, 2016.
+Chen, C. Argyropoulos, A. Alù, Broadening the cloaking bandwidth with non-Foster metasurfaces, Physical review letters, 111 (2013) 233001.
+[126] Z. Gu, H. Gao, P.-C. Cao, T. Liu, X.-F. Zhu, J. Zhu, Controlling sound in non-hermitian acoustic systems, Physical Review Applied, 16 (2021) 057001.
+[127] V. Achilleos, G. Theocharis, O. Richoux, V. Pagneux, Non-Hermitian acoustic metamaterials: Role of exceptional points in sound absorption, Physical Review B, 95 (2017) 144303.
+Hsu, S. Rotter, A.D. Stone, Perfectly absorbing exceptional points and chiral absorbers, Physical review letters, 122 (2019) 093901.
+[129] C. Wang, W.R. Sweeney, A.D. Stone, L. Yang, Coherent perfect absorption at an exceptional point, Science, 373 (2021) 1261-1265.
+[130] Y. Hadad, J.C. Soric, A. Alu, Breaking temporal symmetries for emission and absorption, Proceedings of the National Academy of Sciences, 113 (2016) 3471-3475.
+[131] A. Shlivinski, Y. Hadad, Beyond the bode-fano bound: Wideband impedance matching for short pulses using temporal switching of transmission-line parameters, Physical Review Letters, 121 (2018) 204301.
+[132] C. Firestein, A. Shlivinski, Y. Hadad, Absorption and scattering by a temporally switched lossy layer: Going beyond the Rozanov bound, Physical Review Applied, 17 (2022) 014017.
+[133] H. Li, A. Alù, Temporal switching to extend the bandwidth of thin absorbers, Optica, 8 (2021) 24-29.
+Mak, X. Zhang, Z. Dong, S. Miura, T. Iwata, P. Sheng, Going Beyond the Causal Limit in Acoustic Absorption, Physical Review Applied, 16 (2021) 044062.
+Milton, M. van Hecke, M. Wegener, 3D metamaterials, Nature Reviews Physics, 1 (2019) 198-210.
+Watson, M. Abdi, M. Ricci, S. Laureti, L. Nie, S. Freear, Additive manufacturing of metamaterials: A review, Additive Manufacturing, (2020) 101562.
+Song, Y. Shi, A review of additive manufacturing of metamaterials and developing trends, Materials Today, (2021).
+Roch, Introduction to the special issue on machine learning in acoustics, The Journal of the Acoustical Society of America, 150 (2021) 3204-3210.
+[139] Y. Jin, L. He, Z. Wen, B. Mortazavi, H. Guo, D. Torrent, B. Djafari-Rouhani, T. Rabczuk, X. Zhuang, Y. Li, Intelligent on-demand design of phononic metamaterials, Nanophotonics, (2022).

@@ -1,0 +1,167 @@
+Rethinking Retrieval: From Traditional Retrieval Augmented Generation to Agentic and Non-Vector Reasoning Systems in the Financial Domain for Large Language Models Elias Lumer, Matt Melich, Olivia Zino, Elena Kim, Sara Dieter, Pradeep Honaganahalli Basavaraju, Vamse Kumar Subbiah, James A. Burke and Roberto Hernandez PricewaterhouseCoopers U.S. Keywords: Retrieval Augmented Generation, Large Language Models, Financial Q&A, Agentic AI Abstract: Recent advancements in Retrieval-Augmented Generation (RAG) have enabled Large Language Models to answer financial questions using external knowledge bases of U.S. SEC filings, earnings reports, and regula- tory documents.
+However, existing work lacks systematic comparison of vector-based and non-vector RAG architectures for financial documents, and the empirical impact of advanced RAG techniques on retrieval ac- curacy, answer quality, latency, and cost remain unclear.
+We present the first systematic evaluation comparing vector-based agentic RAG using hybrid search and metadata filtering against hierarchical node-based systems that traverse document structure without embeddings.
+We evaluate two enhancement techniques applied to the vector-based architecture, i) cross-encoder reranking for retrieval precision, and ii) small-to-big chunk retrieval for context completeness.
+Across 1,200 SEC 10-K, 10-Q, and 8-K filings on a 150-question benchmark, we measure retrieval metrics (MRR, Recall@5), answer quality through LLM-as-a-judge pairwise comparisons, latency, and preprocessing costs.
+Vector-based agentic RAG achieves a 68% win rate over hierarchical node- based systems with comparable latency (5.2 compared to 5.98 seconds).
+Cross-encoder reranking achieves a 59% absolute improvement at optimal parameters (10, 5) for MRR@5.
+Small-to-big retrieval achieves a 65% win rate over baseline chunking with only 0.2 seconds additional latency.
+Our findings reveal that applying advanced RAG techniques to financial Q&A systems improves retrieval accuracy, answer quality, and has cost-performance tradeoffs to be considered in production.
+INTRODUCTION Recent advancements in Large Language Models (LLMs) have enabled powerful question answer- ing systems that leverage external knowledge bases through Retrieval-Augmented Generation (RAG) (Lewis et al., 2020; Karpukhin et al., 2020).
+These systems retrieve relevant information from vector databases and inject context into the model’s prompt at inference time, improving factual accuracy and re- ducing hallucinations (Gao et al., 2023; Zhao et al., 2024).
+However, na¨ıve RAG is limited in ad- dressing complex multi-hop queries, motivating ad- vanced RAG strategies including chunking optimiza- tion (Chiang, 2024), query transformation (Ma et al., 2023; Anthropic, 2024), and reranking (Nogueira and Cho, 2019; Sun et al., 2023; Yan et al., 2024).
+A significant gap remains in understanding how vector-based RAG systems compare to emerging non- vector reasoning approaches for financial documents (Gao et al., 2023).
+Hierarchical node-based reason- ing systems organize documents through structured table-of-contents representations, enabling traversal- based retrieval without dense embeddings (VectifyAI, 2024; VectifyAI, 2025).
+Their effectiveness relative to semantic vector search remains unclear for com- plex financial queries requiring multi-hop reasoning across lengthy regulatory filings (Islam et al., 2023; Chen et al., 2021; Zhu et al., 2021).
+Limited research exists on advanced RAG tech- niques for financial document question answering.
+While techniques such as cross-encoder reranking and small-to-big chunk retrieval improve general- domain QA (Nogueira and Cho, 2019; Sun et al., 2023; Chiang, 2024), financial QA systems lack sys- tematic evaluation across retrieval accuracy, answer quality, latency, and cost trade-offs (Setty et al., 2024; Michel et al., 2025; Wang et al., 2025).
+A gap re- mains in controlled comparisons isolating the impact of individual enhancement techniques on end-to-end arXiv:2511.18177v1 [cs.CL] 22 Nov 2025 system performance.
+In this paper, we present the first systematic eval- uation comparing vector-based agentic RAG against hierarchical node-based reasoning systems for finan- cial document question answering.
+Our vector-based baseline consists of an agentic RAG system using hy- brid search with metadata filtering (Anthropic, 2024), corrective RAG (Yan et al., 2024), and standard token-based chunking.
+We compare this against a hi- erarchical node-based reasoning system that traverses documents through structured table-of-contents rep- resentations without vector embeddings.
+Addition- ally, we evaluate two advanced enhancement tech- niques applied independently to the vector-based ar- chitecture, including cross-encoder reranking to im- prove retrieval precision through fine-grained rele- vance scoring, and small-to-big retrieval to augment target chunks with neighboring context for compre- hensive information coverage.
+For cross-encoder reranking, we systematically evaluate various param- eter configurations (initial retrieval depth kinitial and final selection size k final), comparing reranked re- trieval against baseline vector retrieval.
+For small-to- big retrieval, we compare expanded context provision against standard chunk retrieval.
+We conduct experi- ments across 150 questions spanning 10-K and 10-Q filings, measuring retrieval metrics (Mean Reciprocal Rank, Recall@5), answer quality through LLM-as- a-judge evaluation (Zheng et al., 2023), latency, and preprocessing costs.
+After evaluating both retrieval architectures and advanced RAG strategies across 1,200 SEC filings (10-K, 10-Q, and 8-K) on our 150-question finan- cial document benchmark, we find that vector-based agentic RAG achieves a 68% win rate over hierar- chical node-based systems with comparable latency (5.2 compared to 5.98 seconds).
+We evaluate two en- hancement techniques applied to the vector-based ar- chitecture: cross-encoder reranking achieves a 59% absolute improvement at optimal parameters (10, 5) for MRR@5, improving Mean Reciprocal Rank from 0.160 to 0.750 with perfect Recall@5 (1.00).
+Small- to-big retrieval achieves a 65% win rate over base- line chunking with only 0.2 seconds additional la- tency.
+Our findings reveal that applying advanced RAG techniques to financial question answering sys- tems improves retrieval accuracy and answer quality, with cost-performance tradeoffs to be considered in production deployment.
+RELATED WORK 2.1 Retrieval-Augmented Generation Retrieval-Augmented Generation (RAG) enhances Large Language Models with external knowledge, improving factual accuracy and reducing hallucina- tions (Lewis et al., 2020).
+Dense passage retrieval methods leverage bi-encoders to map queries and documents into shared embedding spaces (Karpukhin et al., 2020).
+Traditional RAG systems retrieve the top-k most relevant documents based on embedding distance (Manning et al., 2008).
+However, na¨ıve RAG faces limitations in handling multi-hop queries and long documents, motivating advanced enhancement techniques (Gao et al., 2023; Singh et al., 2025).
+2.2 Advanced RAG Enhancement Techniques Advanced RAG methods enhance naive RAG through pre-retrieval, intra-retrieval, and post-retrieval strate- gies (Gao et al., 2023; Zhao et al., 2024).
+Pre-retrieval methods include small-to-big chunking where smaller chunks are retrieved but larger surrounding context is provided to the model (Chiang, 2024; Anthropic, 2024).
+The ”lost in the middle” phenomenon demon- strates that models struggle to access information in long contexts (Liu et al., 2023).
+Intra-retrieval techniques include query rewriting (Ma et al., 2023) and metadata filtering (Anthropic, 2024; Dadopou- los et al., 2025; Lumer et al., 2025c).
+Post-retrieval processes include reranking with cross-encoder mod- els (Nogueira and Cho, 2019; Sun et al., 2023) and corrective retrieval strategies (Yan et al., 2024; Asai et al., 2023).
+Agentic RAG systems equip LLM agents with retrieval tools, enabling dynamic query formulation (Singh et al., 2025; Lumer et al., 2025a; Lumer et al., 2024).
+Hybrid retrieval combines se- mantic vector search with lexical methods like BM25 (Robertson and Zaragoza, 2009).
+2.3 Non-Vector and Structured Retrieval Approaches Index-free RAG approaches leverage structured rep- resentations such as hierarchical document structures to enable reasoning-based retrieval without vector embeddings (OpenAI, 2025; OpenAI, 2024).
+Hierar- chical node-based reasoning systems organize docu- ments into tree structures where nodes represent topi- cal sections and LLMs traverse the hierarchy to locate relevant content (VectifyAI, 2025).
+While these non- vector approaches reduce preprocessing costs, their effectiveness relative to semantic vector search re- mains unclear for complex queries (VectifyAI, 2024; OpenAI, 2025).
+2.4 Financial Document Question Answering Financial document question answering presents unique challenges due to lengthy regulatory filings and domain-specific terminology (Islam et al., 2023).
+SEC Form 10-K annual reports span 100-300 pages, Form 10-Q quarterly reports provide 30-80 page in- terim updates, and Form 8-K reports disclose mate- rial events (U.S. Securities and Exchange Commis- sion, 2023a; U.S. Securities and Exchange Commis- sion, 2023b; U.S. Securities and Exchange Com- mission, 2023c).
+Benchmarks include FinQA (Chen et al., 2021), TAT-QA (Zhu et al., 2021), and Fi- nanceBench (Islam et al., 2023).
+Recent work ex- plores RAG-based systems emphasizing preprocess- ing strategies (Setty et al., 2024) and metadata-driven retrieval (Dadopoulos et al., 2025; Lumer et al., 2025b).
+However, existing work does not systemat- ically compare vector-based, non-vector RAG archi- tectures, and modern advanced RAG strategies across retrieval accuracy, answer quality, latency, and cost trade-offs.
+METHOD 3.1 Dataset Construction and Document Processing 3.1.1 Document Corpus Our evaluation corpus consists of 1,200 U.S. SEC fil- ings (10-K, 10-Q, and 8-K) from Fortune 500 com- panies (2020-2025) (U.S. Securities and Exchange Commission, 2023a; U.S. Securities and Exchange Commission, 2023b; U.S. Securities and Exchange Commission, 2023c).
+Documents average 73,175 to- kens, reflecting real-world complexity (Islam et al., 2023; Setty et al., 2024).
+3.1.2 Question-Answer Pair Generation We created 150 question-answer pairs balanced across three complexity categories: 65 multi-hop questions, 65 single-hop questions, and 20 summary questions (Islam et al., 2023; Chen et al., 2021).
+Each question was manually annotated with ground-truth { "doc_name": "2023-annual-report.pdf", "structure": [ { "title": "Monetary Policy and Developments", "start_index": 9, "end_index": 9, "nodes": [ { "title": "March 2024 Summary", "start_index": 9, "end_index": 14, "node_id": "0004" }, { "title": "June 2023 Summary", "start_index": 15, "end_index": 20, "node_id": "0005" } ], "node_id": "0003" }, { "title": "Financial Stability", "start_index": 21, "end_index": 21, "nodes": [ { "title": "Monitoring Vulnerabilities", "start_index": 22, "end_index": 28, "node_id": "0007" } ], "node_id": "0006" } ] } Figure 1: Example hierarchical node tree structure for a Federal Reserve annual report.
+Each node contains a title, page range (start index, end index), and unique identifier, with nested nodes representing document subsections.
+We constructed special- ized subsets of 75 questions for architecture compar- ison, 50 questions for cross-encoder reranking evalu- ation, and 50 questions for small-to-big retrieval as- sessment.
+3.1.3 Hierarchical Node Tree Generation For each document, we generated hierarchical node tree representations (VectifyAI, 2024; VectifyAI, 2025) where each node represents a topical section with associated page ranges.
+We evaluated three mod- els: OpenAI GPT-4o, Google Gemini 2.5 Flash, and OpenAI GPT-4.1 mini.
+We assessed preprocessing costs with and without node-level summaries, select- ing OpenAI GPT-4o for final generation based on structure quality and computational efficiency.
+3.2 Retrieval System Architectures We compare two foundational retrieval architectures for financial document question answering, represent- ing distinct paradigms for accessing relevant context from lengthy regulatory filings.
+3.2.1 Vector-Based Agentic RAG Using Hybrid Search and Metadata Filtering Our baseline vector-based system implements an agentic RAG architecture combining hybrid retrieval with metadata filtering (Karpukhin et al., 2020; An- thropic, 2024; Singh et al., 2025).
+Each chunk is embedded using OpenAI text- embedding-ada-002 and stored in Azure AI Search with metadata.
+At query time, the LLM agent for- mulates search queries and retrieves the top-k most relevant chunks through hybrid search combining se- mantic and lexical matching (Lewis et al., 2020; Gao et al., 2023).
+3.2.2 Hierarchical Node-Based Reasoning System The hierarchical node-based reasoning system orga- nizes documents through structured table-of-contents representations, enabling traversal-based retrieval without vector embeddings (VectifyAI, 2024; Vecti- fyAI, 2025).
+Each document is represented as a hi- erarchical node tree where nodes correspond to doc- ument sections with page ranges (Figure 1).
+At query time, the LLM traverses the hierarchy by se- lecting relevant nodes, then retrieves corresponding page ranges as context.
+This approach eliminates em- bedding generation costs but relies on the LLM’s rea- soning capabilities to navigate document structure.
+3.3 Advanced RAG Enhancement Techniques We evaluate two advanced RAG techniques indepen- dently: cross-encoder reranking for improving re- trieval precision, and small-to-big retrieval for en- hancing context quality.
+Each technique is assessed by comparing performance against baseline vector re- trieval.
+The system re- trieves a target chunk at index idx through vector search, then expands context by including neighboring chunks (idx−2, idx−1, idx+1, idx+2) before providing the com- bined context to the LLM for answer generation.
+3.3.1 Cross-Encoder Reranking Cross-encoder reranking refines initial vector retrieval by reordering chunks based on fine-grained relevance scoring (Nogueira and Cho, 2019; Sun et al., 2023).
+The system retrieves kinitial chunks through vector search, then a cross-encoder model scores each chunk by jointly encoding the query-chunk pair.
+The sys- tem selects the top k final chunks based on cross- encoder scores, where kfinal ≤kinitial.
+We test param- eter settings ranging from (kinitial = 10, k final = 5) to (kinitial = 100, k final = 30), measuring impact on re- trieval accuracy, latency, and answer quality.
+3.3.2 Small-to-Big Retrieval Small-to-big retrieval addresses the tension between retrieval precision and context completeness (Chiang, 2024; Anthropic, 2024).
+Our implementation re- trieves target chunks through vector search, then aug- ments each chunk with its immediate neighbors (pre- ceding and following chunks).
+This expansion pre- serves retrieval accuracy while supplying richer con- text.
+We compare synchronous and asynchronous implementation strategies, measuring answer quality improvements, latency overhead, and cost impact.
+3.4 Evaluation Framework 3.4.1 Retrieval Metrics Retrieval performance is measured using Mean Re- ciprocal Rank (MRR) and Recall@5 (Manning et al., 2008; Robertson and Zaragoza, 2009).
+MRR com- putes the average reciprocal rank of the first relevant chunk: MRR = 1 |Q| ∑ |Q| i=1 ranki .
+Recall@5 measures the fraction of relevant chunks retrieved within the top-5 results.
+Table 1: Preprocessing cost comparison for one company’s SEC Form 10-Q and Form-10K different language mod- els for hierarchical node tree generation.
+Token counts and model costs are reported for average 10-Q and 10-K filings.
+Metric Avg 10-Q Avg 10-K Total Tokens 2,149,038 3,336,665 OpenAI GPT-4o Cost $7.21 $30.62 Google Gemini 2.5 Flash Cost $0.99 $5.94 OpenAI GPT-4.1 mini Cost $4.23 $22.27 3.4.2 Answer Quality Assessment Answer quality is evaluated using LLM-as-a-judge with pairwise comparisons (Zheng et al., 2023; Gu et al., 2024).
+Anthropic Claude 4.5 Sonnet evaluates answer pairs across six criteria: accuracy, complete- ness, clarity, conciseness, relevance, and style.
+Win rates are computed as the proportion of pairwise com- parisons where each system was preferred.
+3.4.3 Efficiency and Cost Analysis Performance efficiency is assessed through latency measurements and cost analysis (Setty et al., 2024; Chen et al., 2023).
+Latency is measured end-to- end from query submission to answer generation.
+Preprocessing costs encompass node tree generation for hierarchical systems and embedding generation for vector-based systems.
+EXPERIMENTS 4.1 Experimental Settings 4.1.1 Dataset and Models Our evaluation uses the 150-question benchmark de- scribed in 3.1, spanning 1,200 SEC filings (2020- 2025).
+Questions include 65 multi-hop queries, 65 single-hop queries, and 20 summary queries.
+We con- struct specialized subsets of 75 questions for archi- tecture comparison, 50 questions for cross-encoder reranking evaluation, and 50 questions for small-to- big retrieval assessment.
+All experiments use OpenAI GPT-4o for answer generation, OpenAI text-embedding-ada-002 for em- beddings, and Cohere rerank-english-v3.0 for reranking (Cohere, 2024).
+The vector database is Azure AI Search (Microsoft Azure AI, 2024).
+4.1.2 Evaluation Metrics We measure MRR, Recall@5, answer quality via LLM-as-a-judge (Zheng et al., 2023), latency, and Table 2: Preprocessing performance with node-level sum- mary inclusion.
+Metrics show increased token consumption and cost but richer contextual information for hierarchical traversal.
+Model costs shown for OpenAI GPT-4o, Google Gemini 2.5 Flash, and OpenAI GPT-4.1 mini.
+Metric Avg 10-Q Avg 10-K Total Tokens 126,414 667,333 Input tokens 117,115 627,381 Output tokens 9,299 399,952 Latency (s) 48.46 144.61 GPT-4o Cost $0.42 $6.12 Gemini 2.5 Flash Cost $0.06 $1.19 GPT-4.1 mini Cost $0.25 $4.45 Table 3: Preprocessing performance without summary in- clusion.
+Lower token consumption and cost but less con- textual richness for node traversal reasoning.
+Model costs shown for OpenAI GPT-4o, Google Gemini 2.5 Flash, and OpenAI GPT-4.1 mini.
+Metric Avg 10-Q Avg 10-K Total Tokens 56,833 299,622 Input tokens 52,080 281,536 Output tokens 4,753 18,086 Latency (s) 44.18 125.95 GPT-4o Cost $0.20 $0.97 Gemini 2.5 Flash Cost $0.03 $0.13 GPT-4.1 mini Cost $0.11 $0.71 cost.
+4.2 Preprocessing and Node Generation 4.2.1 Model Comparison for Hierarchical Node Tree Generation Table 1 compares preprocessing costs across three models for processing a single company’s filings.
+OpenAI GPT-4o produced superior structure coher- ence, while Gemini 2.5 Flash exhibited compatibility issues.
+4.2.2 Impact of Summary Inclusion Tables 2 and 3 show that summary inclusion increased 10-K preprocessing costs from $0.97 to $6.12 but pro- vided richer node descriptions.
+4.3 Retrieval Architecture Comparison The vector-based agentic RAG system achieved a 68% win rate over the hierarchical node-based sys- tem with faster latency (5.2 vs 5.98 seconds).
+The node-based system faced context window limitations, failing to answer 2 questions and providing 2 incor- rect responses (Liu et al., 2023).
+Table 4: Cross-encoder reranking performance across parameter settings compared to baseline vector retrieval without rerank- ing.
+The optimal (10, 5) setting achieves MRR@5 of 0.750 compared to baseline of 0.160, representing an absolute improvement of 59%.
+(kinitial, kfinal) MRR@5 Recall@5 Avg Latency (s) Baseline (No Reranking) 0.160 0.50 0.22 (100, 20) 0.519 1.00 6.01 (100, 30) 0.519 1.00 5.33 (75, 25) 0.536 1.00 4.52 (75, 15) 0.536 1.00 3.03 (50, 10) 0.550 1.00 4.15 (10, 5) 0.750 1.00 2.02 (50, 5) 0.550 1.00 2.52 (20, 10) 0.566 1.00 1.61 (20, 5) 0.479 1.00 2.13 (10, 10) 0.625 1.00 1.24 4.4 Cross-Encoder Reranking Evaluation 4.4.1 Results Table 4 shows reranking performance across pa- rameter settings.
+Baseline vector retrieval achieved MRR@5 of 0.160 with Recall@5 of 0.50 and 0.22 second latency.
+The optimal (kinitial = 10, kfinal = 5) setting achieved MRR@5 of 0.750 (59% absolute im- provement) with perfect Recall@5 of 1.00 and 2.02 second latency.
+All reranking settings achieved per- fect recall (1.00) compared to baseline recall of 0.50.
+4.5 Small-to-Big Retrieval Evaluation Small-to-big retrieval achieved a 65% win rate with 0.2 seconds additional latency.
+Asynchronous retrieval (0.17 sec- onds) outperformed synchronous calls (0.34 seconds) by fetching neighboring chunks in parallel.
+DISCUSSION 5.1 Vector-Based and Hierarchical Reasoning Systems The vector-based agentic RAG system’s 68% win rate demonstrates that semantic embedding retrieval out- performs structured traversal for complex financial queries.
+The node-based system’s context window constraints led to 2 failed answers and 2 incorrect re- sponses, while the vector-based system successfully retrieved relevant context for all questions.
+A key limitation of the hierarchical node-based approach was the retrieval bottleneck at the table- of-contents level.
+The LLM’s ability to select rele- vant sections from the document structure proved less effective than vector-based semantic matching, sug- gesting either that the LLM struggled with hierarchi- cal navigation for complex financial queries, or that our question set emphasized specific factual retrieval rather than broad document summarization where hi- erarchical traversal might excel.
+A promising di- rection for future work would be to combine vector search with hierarchical reasoning by using vector embeddings to narrow the initial scope of candidate nodes before LLM traversal, potentially addressing the table-of-contents selection bottleneck while pre- serving the structured reasoning benefits of hierarchi- cal approaches.
+Despite comparable latency (5.2 vs 5.98 seconds), the systems exhibit different cost structures.
+Node- based systems incur $30.62 per 10-K filing for prepro- cessing.
+However, the vector-based system’s superior answer quality justifies the infrastructure investment for accuracy-critical applications (Karpukhin et al., 2020; Lewis et al., 2020; Singh et al., 2025).
+For hierarchical node tree generation, OpenAI GPT-4o produced superior structure coherence com- pared to GPT-4.1 mini, while Gemini 2.5 Flash ex- hibited compatibility issues.
+Summary inclusion in- creased preprocessing costs 6.3× (from $0.97 to $6.12 per 10-K for GPT-4o) but provided richer contextual information (Tables 2 and 3).
+Selective summary inclusion based on query complexity may optimize cost-performance balance (Izacard and Grave, 2021).
+Baseline vector retrieval achieved MRR@5 of 0.160 with Recall@5 of 0.50, while the optimal (10, 5) setting achieved MRR@5 of 0.750 with perfect Recall@5 of 1.00—a 59% absolute MRR improvement.
+All tested reranking settings achieved perfect recall (1.00), indicating improved ranking quality and coverage.
+The optimal (10, 5) set- ting balances ranking quality with reasonable la- tency (2.02 seconds), while (10, 10) provides low- est latency (1.24 seconds) for sub-2-second re- sponse requirements.
+Our evaluation focused on Cohere rerank-english-v3.0, comparing alterna- tive reranking architectures including LLM-based rerankers and domain-specific financial rerankers would provide additional insights into the accuracy- latency tradeoffs for financial document retrieval.
+5.3 Small-to-Big Retrieval Small-to-big retrieval achieved a 65% win rate with only 0.2 seconds latency increase, demonstrating that augmenting target chunks with neighboring context improves answer generation with negligible over- head.
+The asynchronous implementation (0.17 sec- onds) outperformed synchronous retrieval (0.34 sec- onds) through parallel database queries.
+The effectiveness of small-to-big retrieval de- pends on whether surrounding sentences provide rel- evant context.
+For needle-in-haystack queries where the answer is a single isolated fact, expanding context offers limited benefit.
+However, for multi-hop reason- ing queries requiring comprehensive context spanning chunk boundaries, small-to-big retrieval substantially improves answer quality by providing the LLM with richer surrounding information.
+These results suggest small-to-big retrieval offers substantial benefits for production systems handling queries that benefit from expanded context windows.
+Our implementation ex- panded each target chunk with its immediate neigh- bors (one preceding and one following chunk).
+Fu- ture work can explore how different expansion win- dow sizes effect answer quality and context distrac- tion during generation.
+CONCLUSION As financial question answering systems scale to lengthy SEC filings spanning hundreds of pages, bal- ancing retrieval precision, answer quality, and compu- tational efficiency remains essential.
+We presented a systematic evaluation comparing vector-based agen- tic RAG with hybrid search and metadata filtering against hierarchical node-based reasoning systems, additionally evaluating cross-encoder reranking and small-to-big chunk retrieval as independent enhance- ment techniques.
+Across 1,200 U.S. SEC filings (10-K, 10-Q, and 8-K) on a 150-question bench- mark, vector-based agentic RAG achieved a 68% win rate over hierarchical node-based systems with comparable latency (5.2 compared to 5.98 seconds), with the hierarchical system’s bottleneck emerging at the table-of-contents selection stage where the LLM struggled to identify relevant sections.
+Cross-encoder reranking delivered substantial improvements over baseline vector retrieval, increasing Mean Reciprocal Rank from 0.160 to 0.750 (59% absolute improve- ment) with perfect Recall@5 (1.00), demonstrating clear gains in information retrieval metrics.
+Small- to-big retrieval achieved a 65% win rate with only 0.2 seconds additional latency, confirming that expanded context improves answer quality when surrounding sentences contain relevant information.
+Asai, A., Wu, Z., Wang, Y., Sil, A., and Hajishirzi, H. (2023).
+Chen, Z., Chen, W., Smiley, C., Shah, S., Borova, I., Lang- don, D., Moussa, R., Beane, M., Huang, T.-H., Rout- ledge, B. R., and Wang, W. Y.
+Gu, J., Jiang, X., Shi, Z., Tan, H., Zhai, X., Xu, C., Li, W., Shen, Y., Ma, S., Liu, H., Wang, S., Zhang, K., Wang, Y., Gao, W., Ni, L., and Guo, J.
+Islam, P., Kannappan, A., Kiela, D., Qian, R., Scherrer, N., and Vidgen, B.
+Leveraging passage re- trieval with generative models for open domain ques- tion answering.
+Karpukhin, V., Oguz, B., Min, S., Wu, L., Edunov, S., Chen, D., and Yih, W.-t. (2020).
+Lewis, P., Perez, E., Piktus, A., Petroni, F., Karpukhin, V., Goyal, N., K¨uttler, H., Lewis, M., Yih, W.-t., Rockt¨aschel, T., Riedel, S., and Kiela, D. (2020).
+Liu, N. F., Lin, K., Hewitt, J., Paranjape, A., Bevilac- qua, M., Petroni, F., and Liang, P. (2023).
+Lumer, E., Gulati, A., Subbiah, V. K., Honagana- halli Basavaraju, P., and Burke, J.
+Mem- tool: Optimizing short-term memory management for dynamic tool calling in LLM agent multi-turn conver- sations.
+Lumer, E., Gulati, A., Subbiah, V. K., Honagana- halli Basavaraju, P., and Burke, J.
+Scalemcp: Dynamic and auto-synchronizing model context protocol tools for LLM agents.
+Lumer, E., Nizar, F., Gulati, A., Honaganahalli Basavaraju, P., and Subbiah, V. K. (2025c).
+Tool-to-agent retrieval: Bridging tools and agents for scalable LLM multi- agent systems.
+Toolshed: Scale tool-equipped agents with advanced rag-tool fu- sion and tool knowledge bases.
+Ma, X., Gong, Y., He, P., Zhao, H., and Duan, N. (2023).
+com / blog / azure - ai - foundry - blog / announcing - cost - effective - rag - at - scale- with- azure- ai- search/4104961.
+com / en / articles / 8868588 - retrieval - augmented - generation - rag - and - semantic - search - for - gpts.
+Setty, S., Thakkar, H., Lee, A., Chung, E., and Vidra, N. (2024).
+Singh, S., Radhakrishnan, H., Pathak, S., Rao, P. P., Kr- ishnamoorthy, B., Meghanathan, N., and Ichimura, N. (2025).
+Sun, W., Yan, L., Ma, X., Wang, S., Ren, P., Chen, Z., Yin, D., and Ren, Z.
+Offi- cial SEC description of Form 10-K. U.S. Securities and Exchange Commission (2023b).
+Wang, X., Chi, J., Tai, Z., Kwok, T. S. T., Li, M., Li, Z., He, H., Hua, Y., Lu, P., Wang, S., Wu, Y., Huang, J., Tian, J., and Zhou, L. (2025).
+Zhao, P., Zhang, H., Yu, Q., Wang, Z., Geng, Y., Fu, F., Yang, L., Zhang, W., and Cui, B.
+Zheng, L., Chiang, W.-L., Sheng, Y., Zhuang, S., Wu, Z., Zhuang, Y., Lin, Z., Li, Z., Li, D., Xing, E. P., Zhang, H., Gonzalez, J. E., and Stoica, I.
+Zhu, F., Lei, W., Huang, Y., Wang, C., Zhang, S., Lv, J., Feng, F., and Chua, T.-S. (2021).
+TAT-QA: A question answering benchmark on a hybrid of tabular and tex- tual content in finance.

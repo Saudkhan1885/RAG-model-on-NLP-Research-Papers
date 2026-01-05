@@ -1,0 +1,179 @@
+Phase-Only Positioning: Overcoming Integer Ambiguity Challenge through Deep Learning Fatih Ayten∗, Mehmet C. Ilter∗, Ossi Kaltiokallio∗, Jukka Talvitie∗, Akshay Jain†, Elena Simona Lohan∗, Henk Wymeersch‡, and Mikko Valkama∗ ∗Electrical Engineering Unit, Tampere Wireless Research Center, Tampere University, Finland † Radio Systems Research, Nokia Bell Labs, Espoo, Finland ‡Department of Electrical Engineering, Chalmers University of Technology, Sweden Abstract—This paper investigates uplink carrier phase posi- tioning (CPP) in cell-free (CF) or distributed antenna system context, assuming a challenging case where only phase mea- surements are utilized as observations.
+In general, CPP can achieve sub-meter to centimeter-level accuracy but is challenged by the integer ambiguity problem.
+In this work, we propose two deep learning approaches for phase-only positioning, overcoming the integer ambiguity challenge.
+The first one directly uses phase measurements, while the second one first estimates integer ambiguities and then integrates them with phase measurements for improved accuracy.
+Our numerical results demonstrate that an inference complexity reduction of two to three orders of magnitude is achieved, compared to maximum likelihood baseline solution, depending on the approach and parameter configuration.
+This emphasizes the potential of the developed deep learning solutions for efficient and precise positioning in future CF 6G systems.
+Index Terms—6G, carrier phase positioning, cell-free, deep learning, integer ambiguities, neural networks.
+INTRODUCTION Carrier phase positioning (CPP) is an established approach in global navigation satellite systems [1], [2], and is currently receiving growing interest also in mobile networks towards centimeter-level terrestrial positioning [3]–[6].
+CPP is subject to the so-called integer ambiguity challenge, as the mapping of the transmitter-receiver distance to the observable carrier phase is invariant to any integer amounts of wavelengths [1], [7].
+Existing solutions include differential phase measurements, hybrid time-phase estimation, and multipath-assisted ambigu- ity resolution [8].
+Additionally, while traditional maximum likelihood estimation (MLE) methods suffer from high com- putational complexity [9], data-driven techniques leveraging neural networks (NNs) and clustering-based estimators for ambiguity resolution have been recently developed [10], [11].
+In terrestrial networks, CPP is relevant in the context of distributed multiple-input multiple-output (MIMO) and cell- free (CF) systems – an important and emerging paradigm towards 6G [1], [12], [13].
+CF and other distributed MIMO systems eliminate traditional cell boundaries by distributing large numbers of transmission/reception or antenna points (APs) over wide areas.
+Especially with phase-coherent APs, such a distributed approach offers tempting prospects also for sensing and localization in the effective near-field domain [14], [15].
+Uplink positioning with distributed antenna points (APs) where only the carrier phase measurements at different APs are used to estimate the UE position.
+In general, most existing CPP studies such as [3], [5], [6], [16] combine carrier phase measurements as additional observations, on top of more common positioning-related measurements like time-of-arrival (ToA).
+The same applies also implicitly to the direct positioning methods described in [14], [15], [17] which harness directly the raw I/Q received signals for localization purposes – embedding the complete channel state information (CSI).
+To the best of the authors’ knowledge, there are no existing terrestrial radio positioning works that rely exclusively on carrier phase measurements for localizing the user equipment (UE).
+The only exception is near-field UE localization using phase-difference type of measurements, however, assuming a large co-located antenna array with classical half-wavelength element spacing, such as [18].
+Inspired by the above, this paper seeks to fill this important gap and addresses the phase-only UE positioning paradigm and the related integer ambiguity challenge in CF/distributed MIMO system context – illustrated conceptually in Fig.
+Utilizing only the carrier phase measurements offers remark- able implementation benefits, as ToA and other related CSI measurements are always subject to hardware impairments such as the inevitable UE clock bias [1], [16].
+To this end, two alternative deep learning based UE positioning approaches are proposed harnessing only the distributed carrier phase measurements.
+The first approach, called direct phase-only CPP, utilizes a multi-layer perceptron (MLP) to directly infer position estimates from raw carrier phase measurements.
+The second approach, entitled integer ambiguity-aided CPP, em- ploys a convolutional neural network (CNN) with a dedicated MLP-based module for integer ambiguity estimation, which arXiv:2506.07890v1 [eess.SP] 9 Jun 2025 is then combined with phase data for improved localization accuracy.
+To assess their practical feasibility, we analyze the computational complexity of both approaches in terms of floating-point operations (FLOPs) and compare them with more ordinary MLE-based reference approach.
+Our results demonstrate that the proposed deep learning approaches not only outperform traditional MLE-based methods in terms of the achievable positioning accuracy for fixed processing complexity in terms of FLOPs, but also obtains really high centimeter-level positioning accuracy with largely improved computational efficiency.
+These findings pave the way for real- time carrier phase-based positioning in future 6G distributed MIMO or cell-free networks.
+SYSTEM MODEL AND BASELINE We consider an uplink scenario consisting of a UE and I distributed and mutually phase-synchronized APs.
+The UE has an unknown position xue ∈R2 whereas the APs have known positions xap,i ∈R2 for i ∈{0, .
+When the UE transmits a unit-power narrowband pilot symbol s occupying a bandwidth W with a transmit power P, the received signal at the i-th AP over the line-of-sight (LoS) link is yi = √ Eρi exp(−j( 2π λ di −θ))s + vi, where E = P/W is the symbol energy, ρi is the path loss from the UE to AP i, di = ∥xue −xap,i∥is the Euclidean distance, θ is the common phase offset between the UE and the AP network, and vi ∼CN(0, N0) represents additive white complex Gaussian noise.
+By processing yi, the resulting phase observations can be formulated as ri = −2π λ di + θ + 2πzi + ni, (1) where zi ∈Z is the integer ambiguity, and we model ni ∼ N(0, σ2 i ).
+From (1), we can take one AP as reference, e.g., i = 0, and compute differential measurements as δm = −λ 2π (rm−r0) = ∆m+kmλ+wm, m ∈{1, .
+, I−1}, (2) where ∆m = dm−d0, km = z0−zm and wm = (λ/2π)(n0− nm).
+It is also assumed that the maximum delay difference between the reference AP and the other APs is much smaller than 1/W.
+Based on Fisher information theory, the lower bound on the error covariance of w = [w1, .
+wI−1]⊤can now be shown to read Σdiff = λ2N0 8π2E (D + 11⊤ ρ2 ), (3) where D is a diagonal matrix whose m-th diagonal element is given by [D]m,m = 1/ρ2 m, 1 is a vector of I −1 ones and the superscript (.
+The vector of differential measurements in (2) can be expressed as δ = h(xue) + w, (4) where δ =[δ1,.
+hI−1(xue)]⊤, hm(xue) = −λ 2π (mod(−2π∥xue −xap,m∥/λ, 2π) − mod(−2π∥xue −xap,0∥/λ, 2π)) and mod(a, b) denotes the modulo operation of a with respect to b.
+Given that w follows a multivariate normal distribution with zero-mean and covariance matrix Σdiff, the likelihood function is L(δ|xue) = N(δ; h(xue), Σdiff).
+The MLE for the UE position can be obtained by minimizing the negative log-likelihood, given by ˆ︁xue = arg min xue (δ −h(xue))⊤Σ−1 diff(δ −h(xue)).
+(5) The MLE has a notable computing complexity, quantified in Section IV, while serving as the performance benchmark.
+PROPOSED NN-BASED POSITIONING APPROACHES In this section, we introduce two NN-based positioning approaches, utilizing a total of three NNs.
+The first approach (referred to as direct phase-only CPP) employs a single MLP model that directly processes raw phase measurements to estimate the UE position.
+The second approach (referred to as integer ambiguity-aided CPP), consists of two NNs: an MLP-based model that estimates the integer ambiguities from phase measurements, and a CNN model that integrates these estimated ambiguities with phase measurements to determine the UE position.
+Direct Phase-Only Carrier Phase Positioning We first propose a straightforward approach to estimate the UE position using a MLP-based positioning model.
+The proposed MLP takes the differential measurements δ in (4) as input and generates an estimate ˆ︁xue of the true UE position xue.
+The loss function employed in this model is the mean- squared error (MSE), expressed as ∥xue−ˆ︁xue∥2.
+The proposed model is a fully connected NN composed of dense layers.
+The model consists of an input layer with a dimension of I −1 and Rectified Linear Unit (ReLU) activation, followed by seven hidden layers with dimensions of A, 2A, 4A, 8A, 4A, 2A, and A, all using ReLU activation, and an output layer with a dimension of 2 and linear activation function.
+B. Integer Ambiguity-Aided Carrier Phase Positioning The second approach first estimates the integer ambi- guities using a MLP-based ambiguity estimation model.
+The estimated ambiguities are then combined with phase measurements and fed into a CNN-based positioning model.
+MLP-based ambiguity estimation model: We propose a MLP-based NN to generate a set of probability distribu- tions P = [p1, .
+Each differential ambiguity km is geometrically bounded by [−qm, qm] = [−⌊∥xap,m −xap,0∥/λ⌋, ⌊∥xap,m −xap,0∥/λ⌋], where ⌊·⌋denotes the floor function that returns the largest integer less than or equal to its argument.
+This results in Qm = 2qm + 1 possible labels for each differential ambiguity, with the total number of possible labels across all differential ambiguities given by Q = ∑︁I−1 m=1 Qm.
+For each km, the model generates a probability distribution pm = [pm,−qm, ...pm,qm]⊤, where pm,l ∈[0, 1] represents ..... ..... .....
+Proposed MLP-based ambiguity estimation model: Rectangles represent dense layers with the number of neurons inside each rectangle and each branch generates a probability distribution.
+Proposed CNN-based positioning model incorporating an MLP-based ambiguity estimation model and a variety of layer types.
+the probability of the differential ambiguity km taking the integer value l, with ∑︁ l pm,l = 1.
+The input first propagates through shared layers, then the model is divided into parallel branches.
+The shared layers and the first layer of the parallel branches utilize the ReLU activation function, whereas the output layers of the parallel branches utilize the softmax activation function to output the probability distributions.
+The sparse categorical cross-entropy is employed as the loss function, which can be expressed as LSCCE = − I −1 I−1 ∑︂ m=1 ln(pm,km), (6) where pm,km is the predicted probability of the correct integer label for each differential ambiguity and ln(.)
+CNN-based positioning model: We introduce a positioning model based on a CNN that estimates the UE position by inte- grating δ with the estimated ambiguities ˆ︁k = [ˆ︁k1, .
+These estimated ambiguities are obtained from the MLP- based ambiguity estimation model described in Section III-B, where the output probability distributions are processed through an argmax operation to yield the final integer estimates.
+Specifically, the argmax operation determines the predicted integer label for each differential ambiguity branch by selecting the class with the highest probability, i.e., ˆ︁km = arg maxl∈[−qm,qm] pm,l.
+By noting that both δ and ˆ︁k vectors have the shape of (I −1, 1), the concatenated matrix [δ, ˆ︁k]⊤has the shape of (2, I −1).
+The 2D-Convolutional (Conv2D) layer with ReLU activation applies C different learnable filters with a shape of (2, 3) to the input data, using zero padding and a stride of 1.
+The output of the Conv2D layer has the shape of (1, I −3, C), which is then flattened to a vector of shape (C(I −3), 1).
+Finally, the output layer with linear activation produces the UE location estimate.
+Similar to the MLP-based positioning model, MSE serves as the loss function.
+INFERENCE COMPLEXITY In this section, the inference complexities of the MLE-based and NN-based approaches are evaluated.
+The metric used for this purpose is the FLOP count, which is a widely adopted metric [19]–[25].
+In our analysis, each operation—whether an addition, a subtraction, or a multiplication—is counted as one FLOP following the approach in [24], [25].
+Network pruning, the task of reducing the size of a network by selectively removing parameters, has gained significant attention to tackle over-parameterization and redundancy in deep learning models [19], [26], [27].
+In this work, layerwise magnitude-based pruning [28] is applied, where a portion of weight parameters with the lowest absolute value are pruned in each layer.
+This approach ensures that the sparsity level remains consistent across all layers.
+Moreover, if the FLOPs associated with bias additions and activation function in NN approaches are neglected, the pruning ratio can be directly applied to the number of FLOPs for each proposed NN.
+Note that, since the CNN-based positioning model incorporates the MLP-based ambiguity estimation model, the pruning ratios of both models should be explicitly considered when calculating the number of FLOPs in the CNN-based positioning model.
+Maximum Likelihood Estimation Complexity The task of finding ˆ︁xue that maximizes the MLE function can be accomplished via a 2D grid search over the simulation area.
+For simplicity, we neglect the complexity associated with calculating the term h(xue) in (5) and assume that Σ−1 diff is precomputed, focusing solely on the computational complexity of the term (δ −h(xue))⊤Σ−1 diff(δ −h(xue)).
+This operation entails (I −1) subtractions, I(I −1) multiplications, and I(I −2) additions, resulting in a total computational cost of 2I2 −2I −1 FLOPs.
+When a 2D grid search is performed over Ngrid points, the total computational cost for the MLE becomes CMLE = Ngrid(2I2 −2I −1).
+(7) B. MLP-based Positioning Model Complexity A dense layer with ni input features and no neurons requires approximately no(2ni −1) ≈2noni FLOPs, with bias addition and activation costs being negligible for layers containing many neurons.
+As explained in Section III-A, the MLP-based positioning model is composed entirely of dense layers.
+Therefore, the number of FLOPs with a pruning rate of ρMLP is approximately CMLP ≈ρMLP168A2.
+C. MLP-based Ambiguity Estimation Model Complexity Similar to the MLP-based positioning model, the MLP- based ambiguity estimation model described in Section III-B also consists of only dense layers.
+The total number of FLOPs with a pruning rate of ρAE can be calculated and expressed as CAE ≈ρAE [︁ 32B2 + (4B2+4B) × (I−1) + 2B × Q ]︁ .
+(8) D. CNN-based Positioning Model Complexity Applying an input data with shape (2, I −1) to C filters each with shape (2, 3) in the CNN-based positioning model in Section III-B costs CCNN,c = 11C × (I −3) FLOPs, where a dot product between a (2, 3) filter and the corresponding input window costs 11 FLOPs.
+The number of FLOPs of the subsequent dense layers can be calculated as CCNN,d ≈8D2 + 4D + 8CD(I −3).
+Also, since the CNN- based positioning model requires ˆ︁k to function as shown in Fig.
+3, the complexity expression of the ambiguity estimation model in (8) should also be considered.
+With a pruning rate of ρCNN in the Conv2D layer and the subsequent dense layers, the total number of FLOPs is given by CCNN = ρCNN × (CCNN,c + CCNN,d) + CAE.
+(9) V. NUMERICAL RESULTS We consider a square-shaped evaluation area of 100 m2.
+A total of I = 20 antenna points are uniformly random distributed over the area in order to stimulate a CF net- work architecture [12], while two alternative deployment frequencies of 800 MHz and 1.8 GHz are considered.
+Similary, one UE is placed uniformly at random in the area.
+In our simulation scenario, the total number of possible labels across all differential ambiguities, Q, is calculated as 660 for a center frequency of 800 MHz and 1472 for 1.8 GHz.
+The layer parameters of the NN models are set as A = B = D = 128 for dense layers and C = 32 for convolutional filters.
+The other evaluation parameters include noise power spectral density (PSD) of –174 dBm/Hz, receiver noise figure of 13 dB, and uplink transmit powers of {−30, −20, −10, 0} dBm.
+The uplink pilot waveforms follow the 5G-NR sounding reference signal (SRS) specifications outlined in [29].
+The center frequency is set to either 800 MHz or 1.8 GHz, with a subcarrier spacing of 15 kHz.
+The pilot transmission utilizes 4 resource blocks and a comb factor of 4, resulting in a utilized uplink reference signal bandwidth of 180 kHz.
+A single reference symbol configuration [29] is used, and the modulation scheme employed is BPSK.
+Training of NN Models The proposed NNs are trained separately for each transmit power and center frequency configuration, using 700 × 103 training samples and 150 × 103 validation samples per configuration.
+As a standard way of training procedure in supervised learning, true labels are used during the training phase of models, trained according to the input-output relationship of models explained in Section III.
+TABLE I PRUNING RATES AND INFERENCE FLOP NUMBERS Direct Carrier Phase-Based Positioning Approach NN Model Frequency Pruning Rate FLOP number MLP-based positioning 800 MHz 50% 1.376 × 106 MLP-based positioning 1.8 GHz 50% 1.376 × 106 Integer Ambiguity-Aided Carrier Phase Positioning Approach NN Model Frequency Pruning Rate FLOP number MLP-based ambiguity estimation 800 MHz 50% 0.974 × 106 CNN-based positioning 800 MHz 75% 1.148 × 106 MLP-based ambiguity estimation 1.8 GHz 0% 2.156 × 106 CNN-based positioning 1.8 GHz 75% 2.330 × 106 The models are trained using a batch size of 1000 for 1000 epochs.
+The Adam optimizer is employed with a learning rate of 10−4, and L2 regularization is applied with a coefficient of 10−5.
+The training process begins with an initial phase of 100 epochs without pruning.
+After this phase, between epochs 100 and 400, a polynomial decay pruning scheduler is employed, gradually pruning ρ% of the weight parameters, starting from an initial sparsity of zero and reaching a final sparsity of ρ% [30].
+After pruning, the sparse network is retrained until epoch 1000, allowing the network to adjust and compensate for the removed weight parameters.
+Then, in subsequent training trials, the pruning rate is increased by steps of 25%, with the pruning rate being increased to the point where model performance remains largely unaffected.
+The optimal pruning rate varies based on the complexity of the problem for each frequency and NN model.
+Table I presents the pruning rates and the corresponding FLOP counts for the two proposed approaches, along with the NN models included at the two frequencies.
+As discussed in Section IV-D, for a given frequency, the FLOP count of the CNN-based positioning model includes the FLOP count of the MLP-based ambiguity estimation model at the same frequency.
+B. Parametrization of MLE Benchmarks As a first approach, to ensure a fair comparison with the proposed NN approaches, the number of grid points (Ngrid in (7)) should be chosen to match the FLOP number shown in Table I.
+After finding the required Ngrid values, they are rounded up to ensure that Ngrid is a perfect square, allowing the grid points to be distributed uniformly in a square area with equal spacing in both dimensions.
+As an alternative approach, we calculate the complexity reduction factor of the proposed NNs by determining the required Ngrid values needed to achieve comparable position- ing performance.
+In both MLE approaches, after identifying the grid point that maximizes the MLE, a gradient descent algorithm with 100 steps is used to fine-tune the estimation.
+C. Ambiguity Estimation Results To evaluate the performance of the MLP-based ambiguity estimation model, we define two accuracy metrics, namely TABLE II ACCURACY PERFORMANCE OF AMBIGUITY ESTIMATOR MODELS Transmit Power [dBm] Metric Frequency –30 –20 –10 Acce 800 MHz 98.97% 99.57% 99.83% 99.89% 1.8 GHz 92.64% 97.90% 99.08% 99.43% Acco 800 MHz 83.72% 92.97% 97.24% 98.40% 1.8 GHz 32.74% 71.13% 86.48% 91.59% element-wise accuracy and overall accuracy, over T test samples.
+The element-wise accuracy is given by Acce = 1 T I −1 T ∑︂ t=1 I−1 ∑︂ m=1 I(ˆ︁km,t = km,t) × 100%, (10) where ˆ︁km,t and km,t are the estimated and true ambiguities ˆ︁km and km for the test sample t, respectively, and I(·) is the indicator function, which equals 1 when its argument is true and 0 otherwise.
+The overall accuracy is, in turn, defined as Acco = 1 T T ∑︂ t=1 I(ˆ︁kt = kt) × 100%, (11) where ˆ︁kt and kt are the estimated and true ambiguity vectors for the test sample t, respectively.
+The accuracy results, evaluated over T = 150 × 103 test samples for the considered frequencies and UE transmit power levels, are presented in Table II.
+The accuracy decreases at the higher frequency of 1.8 GHz compared to 800 MHz, which can be attributed to the increased number of integer ambiguities that must be resolved.
+However, overall, the obtained accuracies are high, reflecting accurate ambiguity resolution.
+D. Positioning Results Root mean-squared error (RMSE)-based positioning results are calculated based on 150 × 103 test samples.
+A comparison of the proposed MLP-based and CNN-based positioning models with the corresponding MLE counterparts, is presented in Fig.
+The impact of ambiguity estimation on CNN-based positioning model performance was evaluated by comparing scenarios utilizing true ambiguities versus estimated ambiguities.
+Both CNN- and MLP-based models demonstrate superior performance compared to their respective MLE counterparts, each matched in inference complexity.
+This superiority can be attributed to MLE’s limi- tations under constrained grid search parameters designed to maintain comparable inference complexity across NN models.
+4, the CNN-based model outperforms the MLP-based model despite reduced inference complexity as seen in Table I at 800 MHz.
+Notably, the CNN-based model employing estimated ambiguities achieves a RMSE of 1 cm at 0 dBm transmit power.
+4 reveals that while the CNN- based model exhibits lower performance than the MLP-based model at low transmit power, it outperforms the MLP-based model when transmit power exceeds –20 dBm at 1.8 GHz.
+However, at 1.8 GHz, the CNN-based model requires greater inference complexity compared to the MLP-based model (cf.
+(a) 800 MHz distributed deployment (b) 1.8 GHz distributed deployment Fig.
+Positioning accuracy results and comparison between the two proposed NNs and their MLE counterparts.
+Additionally, the performance difference between CNN models utilizing estimated versus true ambiguities is more pronounced at 1.8 GHz, primarily due to the somewhat reduced accuracy of the ambiguity estimation model at this frequency (cf.
+The required Ngrid values for the MLE to achieve similar performance as the proposed NNs are found to be 7502 = 0.5625 × 106 and 18002 = 3.24 × 106 for 800 MHz and 1.8 GHz, respectively.
+For MLP-based positioning, the in- ference complexity reduction factors are approximately 310 at 800 MHz and 1787 at 1.8 GHz, while for CNN-based positioning, the factors are around 372 and 1055 at 800 MHz and 1.8 GHz, respectively.
+Due to the need for a very dense grid search at higher frequencies with MLE, the complexity re- duction factors through the proposed methods are significantly higher at 1.8 GHz – being already three orders of magnitude.
+Furthermore, the optimal NN that maximizes the reduction factor varies depending on the frequency.
+To conduct a more comprehensive analysis, the positioning error empirical cumulative distribution function (ECDF) curves of the proposed NNs at a transmit power of 0 dBm are illustrated in Fig.
+In the MLP model, increasing the frequency notably degrades the positioning performance.
+ECDF of the proposed NNs at a transmit power of 0 dBm.
+contrast, the CNN model demonstrates improved performance at higher frequencies, with more ECDF values below approx- imately 1.4 cm.
+Beyond this threshold, the lower frequency exhibits superior performance, which can be attributed to the ambiguity estimation accuracy at these frequencies.
+The 95th percentile positioning errors for the CNN model are 2.08 cm at 800 MHz and 3.08 cm at 1.8 GHz, whereas the MLP model exhibits errors of 4.01 cm at 800 MHz and 4.34 cm at 1.8 GHz.
+CONCLUSION This paper introduced and proposed two deep learning- based approaches for uplink carrier phase positioning that rely exclusively on distributed uplink phase observations in a cell-free system – allowing to avoid classical ToA measurements and the related challenges with clock biases.
+Our results show that both proposed approaches outperform traditional MLE benchmark method under the constraint of comparable inference complexity.
+Specifically, the CNN-based model achieves superior accuracy at higher transmit power levels and demonstrates a positioning error of approximately 1 cm at 0 dBm UE transmit power at 800 MHz.
+However, its performance is also more sensitive to ambiguity estimation accuracy at higher frequencies (1.8 GHz).
+In contrast, the MLP-based model exhibits more stable performance across varying power levels.
+These findings highlight the potential of deep learning for efficient and precise phase-only positioning in future cell-free systems, paving the way for improved localization in environments where ToA-based methods are impractical.
+Our future work will focus on studying and mitigating the impacts of multipath and residual phase calibration errors at the network side.
+[2] W. Ding et al., “Carrier phase-based precise heading and pitch estimation using a low-cost GNSS receiver,” Remote Sensing, vol.
+[3] H.-S. Cha et al., “5G NR positioning enhancements in 3GPP release-18,” IEEE Commun.
+[4] 3GPP, “Study on Expanded and Improved NR Positioning (Release 18),” Tech.
+[5] J. Nikonowicz et al., “Indoor positioning in 5G-Advanced: Challenges and solution toward centimeter-level accuracy with carrier phase enhancements,” IEEE Wireless Commun., vol.
+[6] S. Fan et al., “Carrier phase-based synchronization and high-accuracy positioning in 5G new radio cellular networks,” IEEE Trans.
+[7] J. Talvitie, M. S¨aily, and M. Valkama, “Orientation and location tracking of XR devices: 5G carrier phase-based methods,” IEEE J. Sel.
+[8] K. Berntorp, A. Weiss, and S. D. Cairano, “Integer ambiguity resolution by mixture Kalman filter for improved GNSS precision,” IEEE Trans.
+[9] A. Hassibi and S. Boyd, “Integer parameter estimation in linear models with applications to GPS,” IEEE Trans.
+[10] R. de Celis et al., “Neural network-based ambiguity resolution for precise attitude estimation with GNSS sensors,” IEEE Trans.
+[11] Z. Zhang, X. Li, and H. Yuan, “Best integer equivariant estimation based on unsupervised machine learning for GNSS precise positioning and navigation in complex environments,” IEEE Trans.
+T. Demir, E. Bj¨ornson, and L. Sanguinetti, “Foundations of user- centric cell-free massive MIMO,” Foundations and Trends® in Signal Processing, vol.
+[13] Z. Wang et al., “A tutorial on extremely large-scale MIMO for 6G: Fundamentals, signal processing, and applications,” IEEE Commun.
+[14] A. Fascista et al., “Joint localization, synchronization and mapping via phase-coherent distributed arrays,” IEEE J. Sel.
+[15] N. Vukmirovic et al., “Direct wideband coherent localization by distributed antenna arrays,” Sensors, vol.
+[16] H. Wymeersch, R. Amiri, and G. Seco-Granados, “Fundamental performance bounds for carrier phase positioning in cellular networks,” in Proc.
+[17] B. Deutschmann et al., “Accurate direct positioning in distributed mimo using delay-doppler channel measurements,” in Proc.
+[18] A. Guerra et al., “Near-field tracking with large antenna arrays: Fundamental limits and practical algorithms,” IEEE Trans.
+[19] D. Blalock et al., “What is the state of neural network pruning?” Proc.
+[20] K. He et al., “Deep residual learning for image recognition,” in Proc.
+[21] P. Molchanov et al., “Importance Estimation for Neural Network Pruning,” in Proc.
+[22] Y. Wu et al., “Time vs. frequency domain DPD for massive MIMO: Methods and performance analysis,” IEEE Trans.
+[23] P. Cong and C. Yang, “Number of FLOPs of training DNNs for learning precoding,” in Proc.
+[24] A. S. Tehrani et al., “A comparative analysis of the complexity/accuracy tradeoff in power amplifier behavioral models,” IEEE Trans.
+[25] L. Sala¨un and H. Yang, “Deep learning based power control for cell- free massive MIMO with MRT,” in Proc.
+[26] M. Denil et al., “Predicting parameters in deep learning,” Advances in Neural Information Processing Systems, vol.
+[27] Z. Liu et al., “Rethinking the value of network pruning,” in International Conference on Learning Representations, 2019.
+Available: https://openreview.net/forum?id=rJlnB3C5Ym [28] S. Han et al., “Learning both weights and connections for efficient neural network,” Advances in Neural Information Processing Systems, vol.
+[30] M. Zhu and S. Gupta, “To prune, or not to prune: exploring the efficacy of pruning for model compression,” 2017.

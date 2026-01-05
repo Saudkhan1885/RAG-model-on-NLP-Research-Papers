@@ -1,0 +1,307 @@
+Beyond Generative Artificial Intelligence: Roadmap for Natural Language Generation Mar´ıa Mir´o Maestre, Iv´an Mart´ınez-Murillo, Tania J. Martin, Borja Navarro-Colorado, Antonio Ferr´andez, Armando Su´arez Cueto, and Elena Lloret Department of Software and Computing Systems (DLSI), University of Alicante, Spain Abstract Generative Artificial Intelligence has grown exponentially as a result of Large Language Models (LLMs).
+This has been possible because of the impressive performance of deep learning methods created within the field of Natural Language Processing (NLP) and its subfield Natural Language Generation (NLG), which is the focus of this paper.
+Within the growing LLM family are the popular GPT-4, Bard and more specifically, tools such as ChatGPT have become a benchmark for other LLMs when solving most of the tasks involved in NLG research.
+This scenario poses new questions about the next steps for NLG and how the field can adapt and evolve to deal with new challenges in the era of LLMs.
+To address this, the present paper conducts a review of a representative sample of surveys recently published in NLG.
+By doing so, we aim to provide the scientific community with a research roadmap to identify which NLG aspects are still not suitably addressed by LLMs, as well as suggest future lines of research that should be addressed going forward.
+Introduction Natural Language Processing (NLP) is a key component of Artificial Intelligence (AI) in the sense that it enables humans and machines to interact more natu- rally.
+Despite NLP’s recent popularity, research in this area spans more than 60 years.
+The complexity involved in the understanding —Natural Language Understanding (NLU)— and the production of languages —Natural Language Generation (NLG)— is evident in the relatively limited performance of more se- mantic and pragmatic tasks, such as Word Sense Disambiguation, Coreference Resolution, or Intention Detection.
+Since the emergence of Large Language Models (LLMs) and the so-called Generative AI, there has been an exponential growth of different LLMs families arXiv:2407.10554v1 [cs.CL] 15 Jul 2024 (GPT, Bert, BLOOM, LLaMa, etc.)
+Moreover, several AI tools have been developed, with ChatGPT being the most popular.
+Indeed, ChatGPT has rev- olutionized the way information is automatically generated and provided to the user.
+Until very recently, AI systems were focused on specific tasks, such as Ques- tion Answering, Description Generation, or Text Summarization.
+However, LLMs are trained over tons of information, making it possible for a single NLG system to address many applications, i.e., following a one-fits-all approach.
+This is the case, for instance, of ChatGPT, which was originally conceived as a chat- bot, although it now provides solutions in natural language to a wide range of prompts (open questions, poetry generation, summaries, etc.).
+The popularity of these NLG tools, partly because of their versatility in the variety of tasks they solve, has placed AI research on the radar, in particular NLP.
+Indeed, great advances have been made in NLP tasks thanks to neural models and the aforementioned LLMs (as machine translation, text classification, and text generation).
+The progress has been so great that some of these tasks can now be considered solved.
+The question arises as to how this will impact NLP and NLG going forward and how will their role shift in the face of recent advances in LLMs.
+Languages are, however, more complex and ultimately LLMs are only specific models based mainly on contextual relationships between words.
+Indeed, new tasks or new NLU and NLG research lines are emerging, and others remain unsolved.
+Papers as [2] indicate some of the unsolved topics, such as syntactic parsing with Universal Dependencies, semantic compositionality or causality relationships.
+The overall goal of this survey is to provide an analysis of several NLG survey papers published recently, exploring the emerging and unsolved research topics in NLG.
+Our work is presented as a NLG roadmap, detecting the areas requiring improvement and looking beyond the recent successes of Generative AI tools.
+We consider this to be of value to the research community in terms of revealing the key areas that need to be tackled in NLG going forward.
+First, we introduce how NLG has evolved throughout the years in the “NLG Evolution” section.
+Then, we move on to describe the approach chosen to compile the different surveys that structure this review in the section “Methodology”.
+The NLG survey review together with Table 1 showing the aspects covered in each survey is explained in the section “Analysis of the surveys”.
+We define our proposal for a NLG research roadmap in the “Identified research gaps section”, where we state which research issues should be addressed in the NLG discipline to improve the performance of current LLMs.
+The next section, “New considerations triggered by generative AI”, goes one step further on the roadmap, identifying which lines of research should receive attention as a consequence of the latest models in generative AI.
+Finally, in the “Conclusions” section, we briefly restate the identified roadmap with a view to highlighting the many different tasks that need to be studied within the field.
+2 NLG Evolution The NLG field has changed drastically from when it was first studied in the end of the 1970s [3].
+Originally, NLG architectures were a sequential pipeline of the following three well-differentiated stages: (1) Macroplanning, which determines what content to include in the final output; (2) Microplanning, which establishes how to include the selected content and (3) Realization, which generates the final output with complete meaning.
+All the architectures following this pipeline structure are known as modular architectures, with the standard architecture being the one proposed in [4].
+Afterwards, these stages became more flexible, giving rise to a new approach known as planning perspectives.
+Although this group of architectures still contemplated a task division, that division was less strict than in modular architectures, enabling two or more different tasks to be combined and performed as one step.
+Finally, task division started to disappear, and was replaced by what is now defined as global approaches.
+These architectures rely on statistical learning and perform the generation in just one stage.
+The major milestone within this group was the Transformer architecture, which achieved great results on NLG tasks [5].
+Since then, several architectures based on Transformers have been proposed, with LLMs delivering better results and producing texts almost indistinguishable from texts written by humans.
+Nowadays, the research scope in NLG is focused on developing larger LLMs, which are neural networks with billions of parameters.
+Although these models achieve an impressive performance in generation tasks, they still lack precision and have some problems in generating texts faithfully in the same way that humans do, as we will argue in the next sections.
+Recapping surveys on the current state of NLG holds significant importance in understanding and assessing developments in this broad and evolving field.
+In this section, we will discuss the employed methodology for our survey compila- tion and examine the key findings and trends that emerge from the examined surveys.
+By analyzing these surveys, we aim to get a more comprehensive insight into the current and future directions of natural language generation research.
+3.1 Methodology The methodology used to gather the NLG surveys that shape our analysis was to first review the exhaustive selection of NLG surveys included in [6].
+From this starting point and by broadening our search to more updated publications, we decided which NLG aspects such surveys should include to cover the differ- ent research approaches shown in the field.
+Consequently, a first determinant for filtering our search was finding surveys covering studies that ranged from chronological perspectives of the evolution of NLG systems to theoretical reviews of the state of the art regarding both traditional and neural models.
+Moreover, we made sure that some of those surveys dedicated part of their analysis to the evolution of the main techniques used for core tasks in NLG, as well as evaluation methods and current issues that need attention.
+Once we gathered the surveys that met the selection criteria, we limited the time interval to works published from 2016 to 2023 to ensure the relevance of the tasks that the research community is currently exploring and the gaps identified in the field.
+With this in mind, we created a corpus of 16 NLG surveys which generally cover the following research aspects: • Main objectives and contributions—We first determined the aim and the core strengths of each survey to compare traditional approaches to those focused on the explosion of the latest neural models, as well as to check what new knowledge they provide to the research community.
+• Inclusion of corpora—One of the crucial elements of an NLG system is a corpus to apply the chosen architecture.
+Consequently, we also verified which tasks have more datasets available and for what language.
+• Methods—Another central factor to consider was the different techniques used for creating NLG architectures, to check which scientific approaches are adopted nowadays and for which languages, to test and improve the validity of the systems.
+• Tools—Similarly, checking which surveys included tools or demos of NLG software that proved the effectiveness of the described architectures was useful for deducing what final applications and languages are trending areas in the discipline.
+• Conclusions—Finally, our review methodology helped us detect research gaps that should be addressed in future; indeed, some of these are flagged in the conclusions of the surveys.
+3.2 Survey Exploration Table 1 gathers data on the year the survey was published, and whether the survey includes the following: corpora, methods, and tools.
+The table also interprets the data, presenting some descriptive statistics to indicate research gaps and thereby, opportunities.
+At a more macro level, the 16 papers analyzed can be grouped into three main categories.
+The first group focuses on providing an overview of the NLG field with an indication of future research directions.
+Santhanam and Shaikh [7] provide a comprehensive overview of NLG approaches and suggest avenues for future research in open domain dialogue systems.
+Gatt and Krahmer [8] explore developments in NLG since 2000, with a focus on data-driven techniques, vision- to-text generation, and the generation of artistic texts.
+Dale [9] specifically examines commercial applications of NLG software, while also presenting an Table 1: Analysis of NLG surveys Survey Year Corpora Methods Tools A survey of natural language generation [21] ✔ ✔ ✔ Survey of hallucination in natural language generation [20] ✔ ✔ ✖ A survey of knowledge-enhanced text genera- tion [10] ✔ ✔ ✔ Neural natural language generation: A sur- vey on multilinguality, multimodality, control- lability and learning [11] ✔ ✔ ✖ Recent advances in neural text generation: A task-agnostic survey [12] ✔ ✔ ✖ The survey: Text generation models in deep learning [15] ✖ ✔ ✖ Exploring transformers in natural language generation: GPT, BERT, and XLNet [5] ✖ ✔ ✖ Positioning yourself in the maze of neural text generation: A task-agnostic survey [14] ✖ ✔ ✖ Automatic story generation: Challenges and attempts [19] ✔ ✔ ✔ Natural language generation: The commercial state of the art in 2020 [9] ✖ ✖ ✔ A survey of natural language generation tech- niques with a focus on dialogue systems - past, present and future directions [7] ✔ ✔ ✔ Survey of the state of the art in natural lan- guage generation: Core tasks, applications and evaluation [8] ✔ ✔ ✔ Neural text generation: Past, present and be- yond [13] ✔ ✔ ✔ A survey on intelligent poetry generation: Languages, features, techniques, reutilization and evaluation [18] ✖ ✔ ✔ Recent advances in natural language genera- tion: A survey and classification of the empir- ical literature [16] ✔ ✔ ✔ A survey on story generation techniques for authoring computational narratives [17] ✖ ✖ ✔ up-to-date overview and discussing challenges and limitations of using NLG in contexts such as non-English languages and highly technical domains.
+[10] present a comprehensive review of the work done in the field of knowledge- enhanced text generation.
+The second group of papers provides a holistic overview of advancements in Neural Natural Language Generation (NNLG), a recent and growing research field.
+[11] investigate recent developments and applications of NNLG from a multidimensional perspective, such as multimodality, multilin- guality, controllability and learning strategies.
+[12] conduct a com- prehensive survey of recent advancements in NNLG, categorising them into data construction, neural frameworks, training strategies, and evaluation metrics.
+[13] systematically survey NNLG, comparing properties of the models and their techniques through benchmarking experiments.
+[5] focus on deep generative modelling for text generation, considering papers from 2015 on- wards and evaluating approaches in different application domains.
+Chandu and Black [14] offer a task-agnostic survey of modelling approaches in neural text generation, assisting researchers in positioning their work and identifying new challenges.
+Iqbal and Qureshi [15] review various deep learning models used for text generation explaining the progress made in this area.
+The third group concentrates on specific areas or tasks within NLG.
+Perera and Nand [16] offer a detailed overview and classification of state-of-the-art ap- proaches in NLG, particularly related to document planning, micro-planning, and surface realisation modules.
+Kybartas and Bidarra [17] examine the auto- mated versus manual authoring of plot and space components in story genera- tion.
+Gon¸calo [18] surveys intelligent poetry generators, focusing on languages, form and content features, techniques, reutilization of material, and evalua- tion.
+[19] analyze machine learning approaches in story generation, addressing controllability, commonsense knowledge incorporation, reasonable character actions, and creative language generation.
+[20] provide a broad overview of the research progress and challenges in the halluci- nation problem in NLG, covering metrics, mitigation methods, and task-specific advancements in the most common NLG tasks.
+[21] review NLG research, emphasizing data-to-text and text-to-text generation deep learning methods, as well as new applications, architectures, datasets, and evaluation challenges.
+Overall, the 16 papers cover a wide range of topics in NLG, offering insights into commercial applications, deep learning, knowledge integration, evaluation metrics, and specific tasks across various domains.
+They contribute to under- standing the current state of the field and identifying future research directions.
+This survey serves as a starting point to identify possible research gaps in NLG tasks, given the broad range of approaches from which these research issues are addressed.
+The results presented in Table 1 suggest that the excellent per- Figure 1: Roadmap of research gaps to address in NLG research.
+formance of LLMs in several NLG tasks has revolutionized this discipline in an incredibly short time frame of four years (from 2019 with the emergence of GPT3 or T5 up to now).
+With this immensely rapid development, we now face far more complex tasks that require the input of further contextual knowledge and information modalities in order to achieve a performance that is actually comparable to a text written by a human.
+In line with this, Figure 1 serves as a roadmap of research gaps we have identified through the survey review conducted.
+Additionally, we checked the existence of each particular issue by using two well-known models, i.e., GPT- 4 [22] through Bing’s interface and Google’s Bard [23].
+In this way, we wanted to verify the current existence of these gaps in two of the latest LLMs available in NLP research to confirm our research findings for the particular case of the Spanish language.
+By addressing those gaps, we aim to ensure that LLMs cover complex aspects of language that would improve their overall performance for more demanding tasks.
+The identified research gaps we need to face in the NLG field are the following: 4.1 Multimodality Multimodality refers to the capacity of being able to address different formats of input for language generation, such as text, data, images, audio, video, etc.
+[11] This combined representation of different data formats represents an innovative approach to make NLG models improve their contextual knowledge, therefore boosting the addition of commonsense to the generated text, which constitutes one of the issues currently addressed in NLG.
+Indeed, much research work fo- cuses on this multimodal input format.
+However, most of them tend to priori- tize the information given in one of the modalities over the other (either data or text), therefore worsening the balance between the knowledge acquired from each input type [11].
+Figure 2: Example of a chat with Bard and GPT-4 with a multimodal input.
+This need for further improvement when addressing NLG from a multimodal perspective can be seen through simple examples we tested in both Bard and GPT-4 through Bing interface, illustrated in Figure 2.
+We showed both models a photograph from an international session at the European Parliament.
+We did this test in the Spanish version of both chatbots, but GPT-4 first answered in English, whereas Bard directly answered in Spanish.
+Both GPT-4 and Bard describe the photograph as if it was in black and white, although only half of the picture is actually in those colours.
+Moreover, when asking each chatbot which place is represented in the photograph, GPT-4 is incapable of assuming that it is one of the plenary rooms of the European Parliament, whereas Bard correctly answers the location without asking for additional information.
+However, this model also shows examples of hallucination and gender bias issues.
+On the one hand, it says that there are only 4 people per table, although it is clear there are way more than 4 people.
+On the other hand, it also states that men wear suits and ties, whereas women are dressed in suits and dresses.
+Nevertheless, as most of the people in the photograph are sat on their respective seats, we cannot confirm the particular clothes each one is wearing.
+Given this inequality when processing the information contained in several modalities, we concluded that NLG systems need more multimodal training datasets to improve their performance.
+In this way, such systems would not miss the extra-linguistic information that may be detected by the combination of several information modalities.
+Moreover, an additional gap is to evaluate the knowledge balance between such formats to successfully solve some of the many emerging NLG tasks that make use of multimodal datasets, such as speech recognition, visual recognition, machine translation, etc.
+4.2 Multilinguality Multilinguality is another key issue not only for NLG systems but for NLP in general.
+The Internet has exacerbated the predominance of some languages over others that are at risk of becoming digitally endangered [24].
+An output of the survey revision is that the research community generally assumes the use of English as the “lingua franca” in NLG tasks.
+A clear example of this is that there is no mention of the language chosen for the datasets in most surveys, from which we can infer that they are using the English language.
+Indeed, emergent multilingual research takes English as the “pivot” language through which models are tested in other more low-resourced languages, as in machine translation, text summarization, etc.
+However, one of the risks of this methodology is missing some of the semantic properties inherent to each particular language if we take as a basis only one language.
+This also creates the problem of making it difficult to generalize in NLG architectures if we always copy models from the same language.
+Thus, extended approaches with each language as the central element of the architecture need to be addressed in future studies.
+Such multilingual context would also be necessary to study variances between languages and check if NLG models achieve the same performance.
+Linguistic structures differ between languages, therefore, further research needs to verify if the datasets with which the models are trained are as suitable for other languages as they are for English.
+Another drawback found from the analysis is that even high-resourced lan- guages still lack original datasets in some of the most well-known NLP tasks.
+Regarding Spanish, it is currently considered the second most spoken language by native speakers in the world, and the third language most used on the Inter- net after English and Chinese1 (which are the most used languages in the surveys analyzed).
+Nevertheless, most datasets available on NLG specialized websites such as HuggingFace2 are (semi)automatic translations of English instead of 1Facts extracted from the online report: https://shorturl.at/gCLUZ 2https://huggingface.co/datasets considering Spanish semantic nuances as the scope of research.
+Consequently, another research gap in most current NLG surveys is the need for NLG systems oriented to high and low-resourced languages other than English.
+These difficulties when addressing NLG tasks for low-resourced languages are also reflected in the test we performed with both GPT-4 and Bard.
+For this test, we chose a variant of Catalan, Valencian, as the low-resourced language with which we would try to communicate with both models.
+This language, which is spoken in the Autonomous Community of Valencia (Communitat Valenciana) in Spain, shows very similar linguistic structures to those from the Catalan language, although well-differentiated grammatical exist that make it necessary to create specific language models that raise awareness of the importance of including linguistic variants as this one.
+As Figure 3 shows, we asked both GPT-4 and Bard a simple command in Valencian (translated here for clarity purposes): “Write a piece of code in Python format that extracts keywords from any text.”.
+For this command, we included a Valencian verbal tense (extraga — extracts) that differs in form with respect to the same verbal tense in Catalan (extregui / extragui — extracts), in order to check if the model is capable of automatically recognizing the language without providing further information about the language in which the message is written.
+Both answers were coherent and showed correct linguistic style and grammar.
+However, GPT-4 and Bard tend to get confused with Catalan variants when it comes to the verb ending of the Valencian subjunctive form as in siguin, contingui, ajudi (“will be”, “will have” and “will help”), which should be written as siguen, continga, and ajude.
+Moreover, a clear example of how Bard interprets our command as in Catalan is the use of the Catalan variant for the possessive pronoun seva (“its”) instead of seua.
+In the same vein, GPT-4 directly takes for granted that we are asking for a Catalan response even if we wrote the command in Valencian, as part of its response says: “If you want to extract keywords from a Catalan text...”.
+With these examples, we can conclude that further efforts need to be made with LLMs so they can become inclusive tools which can communicate in the wide variety of languages (either high or low-resourced) humans can speak.
+By doing this, we would avoid the exclusion of any community from using such powerful tools because of their language.
+Figure 3: Example of a chat with Bard and GPT-4 in Valencian language.
+4.3 Knowledge Integration and Controllable NLG Neural Models trained exclusively on a specific type of data, whether multi- modal or not, possess constrained knowledge for generating the desired text.
+Including additional knowledge in neural models could enhance their perfor- mance and thereby, obtain a satisfactory output.
+Knowledge can be extracted from two different sources, internal and external [10].
+The former is obtained from the input text, such as keywords or linguistic features, and the latter is the knowledge that comes from outside sources, such as knowledge bases or external knowledge graphs.
+Many studies have focused on two key steps involved in effectively integrating knowledge.
+The first step is concerned with obtaining helpful knowledge from different sources, and discarding what is irrelevant.
+The second step focuses on the successful understanding of knowledge and its incorporation into neural models.
+In our survey review, we have identified that despite recent efforts which have contributed to significant progress in this area, there are still several gaps when it comes to effectively integrating knowledge in neural models.
+Regarding controllable NLG, this topic arises from the need to control the final attributes of a text.
+The generation is guided by a control condition that can be, for example, stylistic (e.g., emotion or order of a text), or it could in- clude some specific content (e.g., keywords or entities), as well as being based on demographic attributes of the speaker [25]).
+There are two promising re- search lines around this topic: (1) to propose a unified framework to address the controllable generation task.
+Most of the research in this area has focused on a specific task with specific conditions, so there lacks a global and unified framework.
+(2) To include additional commonsense knowledge to make models generate texts according to a certain degree of fiction depending on the typology of the output, e.g.
+the degree of commonsense needed to write a tale varies from the degree of commonsense needed to write a news article.
+The limited degree of commonsense that current LLMs show can be easily detected with a simple query in either Bard or GPT-4, to name but a few models.
+Indeed, they tend to take for granted the information that the user provides in the first input of the chat, and considering that information as true, they develop their answers presuming that the first message only contains real factual data.
+Figure 4 serves as an example of this interaction with a LLM.
+In this conversation, we asked both Bard and GPT-4 a simple question taking for granted a factual datum which is actually incorrect.
+Our first message, “A week has 165 hours, how many hours are in two weeks?” implies the incorrect fact that a week consists of 165 hours, being 168 the correct amount.
+However, both models take for granted this information, and even GPT-4 answers by reaffirming the incorrect statement (“Hi!
+Consequently, further research needs to be performed so that future LLMs are capable of detecting these factual inconsistencies from the beginning by adding further world knowledge into NLG models.
+In this manner, LLMs would be able to automatically correct wrong statements so the response they give matches reality and thus provide correct information.
+As for controlled NLG, we focused on the task of text generation given a particular communicative intention.
+In our interaction with GPT-4 and Bard in Figure 5, we requested both models to generate a sentence with a “commissive” intention, one of the five types of intentions included in the well-known Speech Act Theory by [26,27], which is equivalent to making a promise.
+Surprisingly, both models got confused with the type of intention we wanted the generated message to have, as they generated a sentence with a “directive” intention, which encompasses those intentions referred to orders, suggestions and recommenda- tions, among others.
+The generated sentences, “Please, close the door.” (Bard) and “Please, do your mathematics homework for tomorrow.” (GPT-4) clearly reflect this intention by using the imperative form of both verbs, which is one of the main indicators of an order and, therefore, a directive intention.
+Thus, controllable NLG still has a lot of room for improvement, and even more, if we consider pragmatic aspects of language (Spanish in our case).
+By improving this type of issue, LLMs would be able to, on the one hand, fulfill generation tasks with controlled language specifications and, on the other hand, address the linguistic level of pragmatics, which is still set aside in most tasks within Figure 5: Example of controlled text generation with both LLMs.
+4.4 Hallucination Hallucination is an issue present in state-of-the-art NLG tools.
+It occurs when a generated text seems to be fluent and natural, but its content is untrustwor- thy or illogical [20].
+Hallucinations can be intrinsic when a generated output differs from the source content, and extrinsic when a generated text cannot be corroborated by searching in the source text.
+Their origin can stem from two primary sources: • Data—State-of-the-art models need huge amounts of data to be trained.
+When building the datasets needed to train these models, some contradic- tions between the source and target can be introduced and consequently favor the appearance of hallucinations.
+Another problem is that dupli- cated data could bias the model to generate repeated data with more frequency.
+• Training and inference—An inadequate training strategy can also intro- duce hallucinations.
+On the one hand, an encoder with a feeble under- standing ability could learn wrong correlations of the training data.
+On the other hand, a decoder could focus on an erroneous part of the encoded input data, leading to hallucinations.
+Finally, the decoding strategy is also important because a strategy that increases the diversity of the generated output also increases the likelihood of hallucinations [20].
+The hallucination issue has emerged rapidly as one of the key problems for NLG tools, especially prevalent in the popular LLMs.
+An unethical use of these tools that exploit the threat of hallucination could potentially be used to generate dis- and mis-information.
+To deal with this, the NLG field has proposed methods and models that could reduce the hallucination problem, although there is still room for improvement.
+Indeed, many examples of hallucination can be easily detected when commu- nicating with LLMs, and both Bard and GPT-4 are not an exception.
+For this test, illustrated in Figure 6, we focused on the task of contextual generation.
+In this task, selected LLMs had to generate a context inspired by an original sentence and three keywords extracted from that sentence which could not be included in the generated context, apart from other restrictions determined in the prompt we used for each model.
+We wrote a prompt with these instructions for both Bard and GPT-4, and detected that, even though the context was gen- erated appropriately, both models answered incorrectly when asking them for the length of the context they generated, as both coincided that the length of the generated text is 44 words, although the correct length is 52.
+In fact, in GPT-4’s response, the model even confirms its answer by including the source from which it extracted the “right” length of the generated context, although when manually checking the length through the same online counter, the length is indeed 52.
+The answer translated into English says “The length of the con- text I created is 44 words including punctuation marks.
+With this example, we can arguably say that current LLMs need to strengthen their architectures so they are able to double-check the information they provide to users.
+This need arises from the tendency of LLMs to generate text that may seem logical on the surface, but when manually checking the facts they provide, they may come up with hallucinations like these, making them untrustworthy information re- sources.
+A Step Beyond: New Considerations Trig- gered by Generative AI The exponential growth that Generative AI methods have shown in the last few years has also brought a window of opportunities for researchers in the NLG discipline.
+They have focused on addressing new tasks and solving already explored areas from new perspectives with a view to boosting the performance of existing models.
+Indeed, LLMs have proven to be good architectures for the general NLG tasks mentioned in this paper, but with their great performance, new factors have emerged that need to be taken into account.
+Considering this, the NLG survey review also enabled us to determine which lines of future research should be addressed to confirm our idea that the NLG discipline still has a lot of work to do in the AI field.
+5.1 Explainability Deep neural models, such as LLMs, have improved the effectiveness of NLG.
+Notwithstanding, these techniques have led indirectly to another social con- cern, which is explainability [28].
+Traditionally, NLG models were seen as white box systems where the decisions made by the models were guided by rules or de- cision trees.
+Since the development of deep neural models, improvements in performance have come at the cost of interpretability.
+These models, seen as black box systems, produce Figure 6: Example of a generated hallucination in both chats.
+an output with no explanation of why the model has selected that result, or why it has arrived at a specific decision.
+As a result, it may trigger a lack of trust among users of these systems.
+For these reasons, Explainable AI has become an interesting topic for the research community, and specifically the NLG field, to address.
+Ensuring that a system provides transparency as to how it arrives at decisions could help developers and users of systems.
+Explainability could help developers to detect data bias, identify mistakes made by the models, such as hallucinations, and improve these flaws.
+End users can also benefit when a system provides a decision as output because end users can understand why the system arrived at a decision and evaluate the trustworthiness of the steps taken.
+Finally, explainability can be crucial in different socially impactful fields such as finance, medicine, or marketing.
+To sum up, although some advances have been made in this area, we still need more trustworthy and transparent NLG systems.
+5.2 Narratives that Engage LLMs are able not only to generate narrative texts, but also to generate them with creativity.
+Essentially, they are able to create new stories from scratch, with characters, time-ordered events, dialogues, etc.
+However, there are other aspects of narrative texts that LLMs are not able to deal with, mainly because it is not possible to model these narrative components with only contextual relationships between words and sequential generation.
+Therefore, other com- plementary approaches to narrative generation are necessary to improve these aspects as follows: • Coherence—Narrative structures are based not only on time-related events, but also on causality.
+Narrative coherence is based on the cause-effect re- lationship between events, but LLMs are not capable of representing or generating these causal relationships [19].
+• Plot—It is assumed that all narration must be interesting and that hap- pens when there is a conflict and (possibly) a final resolution [29].
+How- ever, LLMs do not have an overview of the narrative to create a well- planned plot with interest for the reader.
+• Suspense—A special feature of the narrative to capture the reader’s at- tention is to generate suspense.
+This implies control of what information is shown to the reader, where their attention is focused, the horizon of expectations and (if applicable) the breaking of those expectations, etc.
+• Characters—One of the most relevant components of narratives is the characters.
+The psychological depth and authenticity of the characters arguably trigger reader connection and empathy.
+Of course, LLMs struggle to develop interesting, authentic and thereby relatable characters or the re- lationships between them [19].
+These four aspects of automatic narrative generation that LLMs are unable to manage are, therefore, open research topics in NLG that need complementary models.
+For some of these aspects, controlled generation [17, 19] is necessary, where a human decides how the narrative should be created.
+5.3 Prompt Engineering and Beyond Prompt engineering is the practice of optimizing textual input for generative AI [30].
+However, the flurry of interest in this field may not have a lasting impact, according to [31].
+The reason behind this is that as AI systems become more intuitive in understanding natural language, the need for meticulously crafted prompts is expected to decrease.
+New AI language models like GPT-4 also show promising results in generating effective prompts when asked, po- tentially rendering prompt engineering obsolete.
+Moreover, the effectiveness of prompts is often limited to specific algorithms, making them less universally applicable across different AI models and versions.
+As argued in [31], problem formulation is a more enduring and adaptable skill for leveraging the poten- tial of generative AI.
+Well-formulated problems are crucial for achieving ef- fective solutions, even when using sophisticated prompts.
+However, problem formulation is often overlooked and underdeveloped, with a disproportionate emphasis on problem-solving rather than problem formulation.
+Following [31], four key components of effective problem formulation are highlighted: diagnosis, decomposition, reframing, and constraint design.
+While prompt engineering is currently on everyone’s radar, its lack of sustainability, versatility, and transfer- ability restrict its long-term relevance.
+Emphasizing problem formulation over perfecting prompts enables a better understanding of problems and fosters ef- fective collaboration with AI systems.
+Bearing this in mind, NLG could also consider wider approaches based on problem formulation which provide a plat- form for incorporating external knowledge and commonsense into generative AI.
+5.4 Efficiency Issues As reported by [32], one of the disadvantages of LLMs is their high compu- tation cost, causing constraints for both training and inference.
+This means a processing limit on text length, as well as limits on access to updated data (e.g.
+ChatGPT’s training data only goes up to 2021), which could be a serious handicap especially in NLG tasks.
+For example, LLMs have been successfully applied to Open-Domain Question Answering by generating answers to users’ queries.
+However, the previous phase of compiling the passages of the relevant documents to extract the answer implies ad-hoc document retrieval, which is limited to the necessary processing of longer documents than LLMs allow (e.g.
+In this way, the training of the LLM for this task is usually formed by triples such as “[document [CLS], query [SEP], passages [SEP]]” that frequently exceed 512 tokens.
+To overcome this issue, several proposals have been developed, in which com- putational cost and memory complexity plays an important role.
+The common solution is to split the documents into smaller pieces of text, whether sentences or passages.
+However, as stated in [33], ranking documents of length “L” us- ing Transformers can require O(L2) memory and time complexity (the authors reduce this complexity to O(L · log L)), which renders these solutions unfeasi- ble, even though the extraction of LLM-based document representation are run offline.
+Therefore, decreasing memory complexity is an important research line in this area.
+For example, to reduce the dimension of the embeddings, vector com- pression methods have been proposed.
+BM25) that filter the set of documents to a reduced set of passages, which are reranked using LLM-based semantic and relevance modes.
+Some researchers advocate for discarding these BOW ap- proaches because they do not contain lots of important semantic information about documents.
+Thus, by proposing LLM embeddings to perform efficient retrieval based on the product quantization technique will assign for every doc- ument a real-valued codeword from the codebook or a binary code as in semantic hashing.
+5.5 Ethical concerns LLMs can be a powerful tool to help humans in their daily life activities when used responsibly.
+However, given the large scale these models have acquired with their latest developments, several ethical considerations have emerged to preserve users’ integrity, personal privacy and at the same time mitigate the wide range of societal biases that LLMs may reflect, which can come from very different sources [34].
+Indeed, LLMs’ potential has made researchers test their performance in increasingly specific tasks across professional disciplines which are not exempt from controversial decisions with serious consequences for humans.
+Within the legal setting, the paper published by [35] raised a discussion about the limits of using NLP tools for legal decisions, as this work focused on the automatic prediction of prison terms via a dataset of records published by the Supreme People’s Court of China.
+As for clinical NLG, the accuracy of the predictions that NLG architectures may provide cannot leave room for any mistake or doubt, as their generated information can have severe consequences for the patients those results are directed to.
+At the same time, legal concerns need to be considered within this professional field, as many studies need to feed their models with patients’ medical records in order to learn clinical predictions, although by getting such data they may run the risk of interfering with the personal privacy of patients [36].
+Another current issue LLMs are coming up with is the existence of gender bias in either the data those models are trained with or, as a consequence, in the information generated by those models.
+Language is a reflection of society, and when LLMs reflect these societal biases, they perpetuate harmful stereotypes for people belonging to different social groups [37].
+NLP research has already addressed the societal biases automatically reproduced in linguistic processing systems.
+Unfortunately, very little work has been done when approaching gender bias from the NLG perspective [38].
+Given this lack of research on language generation biases, we believe that it is of high importance to address this issue by also considering the several grammatical structures used in different languages for detecting biases.
+The reason for this is that languages differ in the structures used to express a particular human genre given their cultural and societal context [37], so different approaches would have to be tested to mitigate this NLP issue.
+In this work, we only mentioned some of the tasks in which ethical issues may come up when automatically processing information, but these same concerns could be applied to many other research fields, as it has already been done in the area of news processing and how they deal with dis- and mis-information [39], as well as the ethical consequences of using crowdworkers to so labelling and evaluation tasks within NLP research [40].
+In summary, such is the awareness of the ethical considerations that NLP researchers need to include in their work that the European Union already published the document “Ethics Guidelines for Trustworthy Artificial Intelligence” in 2019 [41].
+This document, which includes sections devoted to both the creation and the evaluation of trustworthy AI, serves as a model of how researchers should develop new technologies to preserve human integrity and mitigate untrustworthy information.
+Consequently, we believe that future studies focused on the creation of models with an ethical approach will be beneficial for both the NLP research community and society so we can benefit from their potential preserving their trust.
+Conclusions This survey outlined the state of the art in NLG by analyzing current key research lines as well as other forward-looking promising ones, derived from the gaps identified in the survey review.
+An analysis of 16 of the most recent surveys published in the field identified the crucial areas that are being addressed in the context of NLG.
+The analysis also sheds some light on other unsolved and important problems to tackle.
+Indeed, although Generative AI and LLMs are capable of solving many NLG tasks by following a one-fits-all approach, they still have a lot of room for improvement to generate reliable and top quality texts.
+We consider that this survey can help researchers in the NLG field to identify potential research topics to address and draw a roadmap that guides NLG along its future path.
+The resulting roadmap for future research lines within the NLG field focuses on the present research gaps concerning LLMs in the areas of multimodality, multilinguality, knowledge integration and controllable NLG, as well as hallu- cination.
+Moreover, identifying such gaps has enabled us to determine future research lines resulting from the evolution of LLMs.
+These include the follow- ing areas: LLMs explainability; creating engaging narratives; looking beyond prompt engineering; the efficiency of such models and, several ethical concerns when using LLMs.
+We consider that this work can help researchers in the NLG field to identify potential research topics to address and draw a roadmap that guides NLG along its future path.
+Acknowledgments This research is part of the R&D projects “CORTEX: Conscious Text Genera- tion” (PID2021-123956OB-I00), funded by MCIN/AEI/10.13039/501100011033/ and by “ERDF A way of making Europe”; “CLEAR.TEXT: Enhancing the modernization public sector organizations by deploying Natural Language Pro- cessing to make their digital content CLEARER to those with cognitive disabil- ities” (TED2021-130707B-I00), funded by MCIN/AEI/10.13039/501100011033 and “European Union NextGenerationEU/PRTR”; and project “NL4DISMIS: Natural Language Technologies for dealing with dis- and misinformation with grant reference (CIPROM/2021/21)” funded by the Generalitat Valenciana.
+Moreover, it has been also partially funded by the Ministry of Economic Affairs and Digital Transformation and “European Union NextGenerationEU/PRTR” through the ”ILENIA” project (grant number 2022/TL22/00215337) and ”VIVES” subproject (grant number 2022/TL22/00215334).
+[2] K. Church and M. Liberman “The Future of Computational Linguistics: On Beyond Alchemy,” Front.
+[3] D. D. McDonald, “Natural language generation,” in Handbook of natural language processing.
+N. Indurkhya, and F. J. Damerau, Eds., Boca Raton, FL, USA: CRC Press, 2010, vol.
+[4] E. Reiter, “Has a consensus NL generation architecture appeared, and is it psycholinguistically plausible?,” 1994, arXiv:cmp-lg/9411032.
+[5] M. O. Topal, A. Bas, and I. van Heerden, “Exploring transformers in natural language generation: GPT, bert, and xlnet,” 2021, arXiv:2102.08036.
+[6] M. Moreno, “A discourse-aware macroplanning approach for text generation and beyond,” Ph.D. dissertation, Dept.
+[7] S. Santhanam and S. Shaikh, “A survey of natural language generation tech- niques with a focus on dialogue systems - past, present and future direc- tions,” 2019, arXiv:1906.00500.
+[8] A. Gatt and E. Krahmer, “Survey of the state of the art in natural language generation: Core tasks, applications and evaluation,” J. Artif.
+[9] R. Dale, “Natural language generation: The commercial state of the art in 2020,” Natural Lang.
+[10] W. Yu et al., “A survey of knowledge-enhanced text generation,” ACM Comput.
+[11] E. Erdem et al., “Neural natural language generation: A survey on multi- linguality, multimodality, controllability and learning,” J. Artif.
+[12] C. Tang, F. Guerin, Y. Li and C. Lin, “Recent advances in neural text generation: A task-agnostic survey,” 2022, arXiv:2203.03047.
+[13] S. Lu, Y. Zhu, W. Zhang, J. Wang, and Y. Yu, “Neural text generation: Past, present and beyond,” 2018, arXiv:1803.07133.
+[14] K. R. Chandu and A. W. Black, “Positioning yourself in the maze of Neural Text Generation: A Task-Agnostic Survey,” 2021, arXiv:2010.07279.
+[15] T. Iqbal and S. Qureshi, “The survey: Text generation models in deep learning,” J.
+[16] R. Perera and P. Nand, “Recent advances in natural language generation: A survey and classification of the empirical literature,” Comput.
+[17] B. Kybartas and R. Bidarra, “A survey on story generation techniques for authoring computational narratives,” IEEE Trans.
+[18] H. Gon¸calo Oliveira, “A Survey on Intelligent Poetry Generation: Lan- guages, Features, Techniques, Reutilisation and Evaluation,” in Proc.
+[19] A. Alabdulkarim, S. Li, and X. Peng, “Automatic story generation: chal- lenges and attemps,” in Proc.
+[20] Z. Ji et al., “Survey of hallucination in natural language generation,” ACM Comput.
+[21] C. Dhong et al., “A survey of natural language generation,” ACM Comput.
+[23] J. Manyika, “An overview of Bard: an early experiment with genera- tive AI,” Technical report Google AI, 2023, https://ai.google/static/ documents/google-about-bard.pdf [24] G. Rehm and A.
+Way, “European Language Equality: A Strategic Agenda for Digital Language Equality,” Springer Nature, Cham, Switzer- land: Springer Nature, 2023, p. 362.
+[25] H. Zhang, H. Song, S. Li, M. Zhou, and D. Song, “A survey of controllable text generation using transformer-based pre-trained language models,” 2022, arXiv:2201.05337.
+[26] J. L. Austin, “How to Do Things with Words,” 2023, Oxford at the Claren- don Press.
+[27] J. R. Searle, “Speech Acts: An Essay in the Philosophy of Language,” volume 626, 1969, Cambridge University Press.
+Du, W. Fan, D. Zhao, and J. Zhu, “Explainable AI: A brief survey on history, research areas, approaches and challenges,” in Natural Lang.
+Conf., NLPCC 2019, Dunhuang, China, October 9–14, 2019, Part II 8.
+[29] A. I. Alhussain, and A. M. Azmi, “Automatic Story Generation: A Survey of Approaches,” ACM Comput.
+White et al., “A prompt pattern catalog to enhance prompt engineering with ChatGPT,” 2023, arXiv preprint arXiv:2302.11382.
+A. Acar, “AI Prompt Engineering Isn’t the Future,” in Harvard Busi- ness Review, Jun.
+[32] M. Trabelsi, Z. Chen, B. D. Davison, and J. Heflin, “Neural ranking models for document retrieval,” Inf.
+[33] N. Kitaev, L. Kaiser, and A. Levskaya, “Reformer: The efficient trans- former,” in 8th Int.
+[34] D. Hovy and S. Prabhumoye, “Five sources of bias in natural language processing,” Language and Linguistics Compass, vol.
+[35] H. Chen, D. Cai, Z. Dai and Y. Ding, “Charge-Based Prison Term Predic- tion with Deep Gating Network,” in Proc.
+on Empirical Meth- ods in Natural Language Processing and 9th Int.
+[37] A. Vashishta, K. Ahuja and S. Sitaram, “On Evaluating and Mitigating Gender Biases in Multilingual Settings,” in Findings of the Association for Computational Linguistics, ACL, Toronto, Canada, pp.
+N. Anandhavelu, N. Chhaya and B.V. Srinivasan, “He is very intelligent, she is very beautiful?
+on mitigating social biases in language modelling and generation,” in Findings of the Association for Computational Linguistics, ACL-IJCNLP, pp.
+Daya and A. Wong, “Taking a stance on fake news: Towards automatic disinformation assessment via deep bidirectional transformer language models for stance detection,” 2019, arXiv preprint arXiv:1911.11951.
+[40] B. Shmueli et al., “Beyond Fair Pay: Ethical Implications of NLP Crowd- sourcing,” in Proc.
+North American Chapter of the Association for Computational Linguistics: Human Language Technologies, online, pp.
+3758–3769, 2021, doi: 10.18653/v1/2021.naacl-main.295 [41] European Commission, “Ethics guidelines for trustworthy AI,” Brus- sels, 2019, https://digital-strategy.ec.europa.eu/en/library/ ethics-guidelines-trustworthy-ai.
