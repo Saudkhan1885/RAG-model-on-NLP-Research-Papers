@@ -338,9 +338,6 @@ This is a research/educational project. Feel free to:
 - Add more papers to the corpus
 - Enhance the UI
 
-## 📄 License
-
-[Add your license here]
 
 ## 🙏 Acknowledgments
 
